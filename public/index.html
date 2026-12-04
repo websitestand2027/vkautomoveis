@@ -645,7 +645,7 @@ async function renderLogin(){hero(false);
   if(authView==="login"){const r=await sb.rpc("admin_exists");ADMIN_EXISTS=r.data!==false}
   const v=authView,T={login:"Gestão",first:"Criar o acesso",forgot:"Recuperar palavra-passe",newpass:"Nova palavra-passe"}[v];
   $("#main").innerHTML=`<form class="login" id="authForm"><h1 style="font-size:24px">${T}</h1>
-    ${authMsg?`<p class="msg">${esc(authMsg)}</p>`:""}
+    ${authMsg?`<p class="msg ${/errad|não foi|ainda não/i.test(authMsg)?"err":""}">${esc(authMsg)}</p>`:""}
     ${v==="first"?`<p class="small">Só a primeira conta criada fica com acesso à gestão.</p>`:""}
     ${v!=="newpass"?`<label class="f">Email <input id="aEmail" type="email" autocomplete="username" required></label>`:""}
     ${v!=="forgot"?`<label class="f">Palavra-passe <input id="aPass" type="password" minlength="8" autocomplete="${v==="login"?"current-password":"new-password"}" required></label>`:""}
@@ -654,7 +654,7 @@ async function renderLogin(){hero(false);
       ${v==="login"?`<button class="link" type="button" data-auth="forgot">Esqueci-me da palavra-passe</button>${ADMIN_EXISTS?"":`<button class="link" type="button" data-auth="first">Primeira vez</button>`}`:`<button class="link" type="button" data-auth="login">Voltar a entrar</button>`}
     </div><a class="btn ghost" href="#carros">Voltar ao site</a></form>`;
   $("#authForm").onsubmit=async e=>{e.preventDefault();const email=$("#aEmail")?.value.trim(),pass=$("#aPass")?.value;let r;
-    if(v==="login"){r=await sb.auth.signInWithPassword({email,password:pass});if(r.error){authMsg="Email ou palavra-passe errados.";return renderLogin()}}
+    if(v==="login"){r=await sb.auth.signInWithPassword({email,password:pass});if(r.error){const m=(r.error.message||"").toLowerCase();authMsg=m.includes("confirm")?"Este email ainda não foi confirmado. Abra o email de confirmação que recebeu e carregue no link, depois volte a entrar.":m.includes("invalid")?"Email ou palavra-passe errados.":"Não foi possível entrar: "+r.error.message;return renderLogin()}}
     else if(v==="first"){r=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.origin+"/#gestao"}});
       authMsg=r.error?"Não foi possível: "+r.error.message:"Enviámos um email. Abra o link para confirmar e depois entre aqui.";authView="login";return renderLogin()}
     else if(v==="forgot"){await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/#gestao"});
