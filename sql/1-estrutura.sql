@@ -198,3 +198,12 @@ create policy fotos_read   on storage.objects for select using (bucket_id = 'fot
 create policy fotos_admin  on storage.objects for all using (bucket_id = 'fotos' and public.is_admin()) with check (bucket_id = 'fotos' and public.is_admin());
 create policy retomas_up   on storage.objects for insert to anon, authenticated with check (bucket_id = 'retomas');
 create policy retomas_admin on storage.objects for all using (bucket_id = 'retomas' and public.is_admin()) with check (bucket_id = 'retomas' and public.is_admin());
+
+-- ===== Permissões da API (projetos novos do Supabase podem não as dar sozinhos) =====
+grant usage on schema public to anon, authenticated;
+grant select on public.cars to anon, authenticated;
+grant insert, update, delete on public.cars to authenticated;
+grant insert on public.leads, public.wishes to anon, authenticated;
+grant select, update, delete on public.leads, public.wishes to authenticated;
+grant select on public.car_stats, public.admins to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
