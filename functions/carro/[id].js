@@ -2,7 +2,8 @@
 const SB_URL = "";  // igual ao CFG.SB_URL do index.html
 const SB_KEY = "";  // igual ao CFG.SB_KEY do index.html
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const eur = n => Math.round(+n).toLocaleString("pt-PT") + " €";
+const grp = n => String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const eur = n => grp(n) + " €";
 
 export async function onRequestGet({ params, request, env }) {
   const origin = new URL(request.url).origin;
@@ -15,7 +16,7 @@ export async function onRequestGet({ params, request, env }) {
     const c = (await r.json())[0];
     if (c) {
       const title = `${c.marca} ${c.modelo} ${c.versao}`.trim();
-      const bits = [c.matricula_ano, c.km != null ? Math.round(c.km).toLocaleString("pt-PT") + " km" : "", c.combustivel].filter(Boolean).join(" · ");
+      const bits = [c.matricula_ano, c.km != null ? grp(c.km) + " km" : "", c.combustivel].filter(Boolean).join(" · ");
       const desc = c.estado === "vendido" ? `Vendido · ${bits}` : `${c.preco ? eur(c.preco) : "Sob consulta"} · ${bits}${c.estado === "reservado" ? " · Reservado" : ""}`;
       const img = (c.fotos || [])[0];
       const rep = (prop, val) => { html = html.replace(new RegExp(`(<meta (?:property|name)="${prop}" content=")[^"]*(")`), `$1${esc(val)}$2`); };

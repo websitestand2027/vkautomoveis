@@ -79,7 +79,7 @@ nav.menu a[aria-current="page"]{color:#fff;background:var(--dark2)}
 .perks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .perks span{background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.12);color:#e6e9ee;font-size:13.5px;font-weight:600;padding:5px 11px;border-radius:99px}
 .hero .cta{display:flex;flex-direction:column;gap:8px;min-width:230px}
-@media (max-width:720px){.hero{padding:22px 0}.hero .wrap{grid-template-columns:1fr}.hero .cta{flex-direction:row;flex-wrap:wrap;min-width:0}.hero .cta .btn{flex:1}}
+@media (max-width:720px){.hero{padding:22px 0}.hero .wrap{grid-template-columns:1fr}.hero .cta{flex-direction:row;flex-wrap:wrap;min-width:0}.hero .cta .btn{flex:1 1 150px}}
 
 main{padding:24px 0 80px;min-height:60vh}
 
@@ -316,8 +316,9 @@ const CFG={
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const eur=n=>n==null||n===""?"":Math.round(+n).toLocaleString("pt-PT")+" €";
-const num=n=>n==null||n===""?"":(+n).toLocaleString("pt-PT");
+const grp=n=>{const [i,d]=String(Math.abs(n)).split(".");return (n<0?"-":"")+i.replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0")+(d?","+d:"")};
+const eur=n=>n==null||n===""?"":grp(Math.round(+n))+" €";
+const num=n=>n==null||n===""?"":grp(+n);
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const telHref="tel:+351"+CFG.PHONE.replace(/\D/g,"");
 const telTxt=CFG.PHONE.replace(/\D/g,"").replace(/(\d{3})(\d{3})(\d{3})/,"$1 $2 $3");
