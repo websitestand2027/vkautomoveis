@@ -1,6 +1,6 @@
 // Página de partilha de uma viatura: devolve o site com a pré-visualização (foto, nome, preço) dessa viatura.
-const SB_URL = "";  // igual ao CFG.SB_URL do index.html
-const SB_KEY = "";  // igual ao CFG.SB_KEY do index.html
+const SB_URL = "https://kgirribgjkmzstxknzcl.supabase.co";  // igual ao CFG.SB_URL do index.html
+const SB_KEY = "sb_publishable_HlUF9sJJbYKJWy53VnQBZg_Vcr4KfS3";  // igual ao CFG.SB_KEY do index.html
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const grp = n => String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const eur = n => grp(n) + " €";
