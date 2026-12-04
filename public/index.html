@@ -96,10 +96,14 @@ nav.menu a[aria-current="page"]{color:#fff;background:var(--dark2)}
 main{padding:24px 0 80px;min-height:60vh}
 
 /* filtros */
-.filters{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:grid;grid-template-columns:2fr repeat(6,minmax(0,1fr));gap:8px;box-shadow:var(--shadow)}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;box-shadow:var(--shadow)}
+.filters .mf{font:inherit;font-size:14px;font-weight:600;padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:#f3f4f6;color:var(--ink);cursor:pointer;white-space:nowrap}
+.filters .mf b{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--ink);color:#fff;font-size:12px}
+.filters .extra{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.filters .clr{background:none;border:0;color:var(--muted,#666);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;justify-self:start}
 .filters input,.filters select{font:inherit;font-size:14.5px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-width:0}
 .filters .more{display:none}
-@media (max-width:980px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.filters .q{grid-column:1/-1}}
+@media (max-width:980px){.filters{grid-template-columns:1fr 1fr}.filters .extra{grid-template-columns:1fr 1fr}.filters .mf{grid-column:1/-1}}
 @media (max-width:560px){.filters{grid-template-columns:1fr 1fr}.filters input,.filters select{font-size:16px}}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px}
 .bar h2{font-size:22px}
@@ -295,6 +299,7 @@ footer a{color:var(--on-dark-muted)}
 
 <div id="heroBox"></div>
 <main class="wrap" id="main"></main>
+<datalist id="dlMarcasAll"></datalist>
 
 <footer>
   <div class="wrap">
@@ -313,9 +318,10 @@ const CFG={
   SB_KEY:"sb_publishable_HlUF9sJJbYKJWy53VnQBZg_Vcr4KfS3",            // Supabase > Project Settings > API > publishable key (pode estar no site)
   NOTIFY:"websitestand2027@gmail.com", // email que recebe os pedidos (FormSubmit). Depois de ativado, pode trocar-se pelo código aleatório que o FormSubmit envia.
   NAME:"VK Automóveis",
-  PHONE:"962348558",
-  PHONE2:"913526830",
-  EMAIL:"automoveis.vk@gmail.com",
+  /* TESTE (pedido do Rui): repor antes de mostrar ao dono -> PHONE:"962348558", PHONE2:"913526830", EMAIL:"automoveis.vk@gmail.com" */
+  PHONE:"924439333",
+  PHONE2:"924439333",
+  EMAIL:"websitestand2027@gmail.com",
   ADDRESS:"Travessa da Alegria 46, 4475-310 Maia",
   MAPS:"https://www.google.com/maps/place/VKAUTOM%C3%93VEIS/@41.2079749,-8.5988033,17z",
   MAP_EMBED:"https://www.google.com/maps?q=VKAUTOM%C3%93VEIS%2C%20Travessa%20da%20Alegria%2046%2C%20Maia&ll=41.2079749,-8.5988033&z=16&output=embed",
@@ -342,7 +348,7 @@ const mailHref=(s,b)=>"mailto:"+CFG.EMAIL+(s?"?subject="+encodeURIComponent(s)+(
 const waHref=t=>"https://wa.me/351"+CFG.PHONE.replace(/\D/g,"")+(t?"?text="+encodeURIComponent(t):"");
 const sb=CFG.SB_URL&&CFG.SB_KEY&&window.supabase?supabase.createClient(CFG.SB_URL,CFG.SB_KEY):null;
 let CARS=[],LOADED=false,LOAD_ERR=false;
-const state={route:"carros",admin:false,logged:false,isAdmin:false,f:{q:"",marca:"",comb:"",caixa:"",pmax:"",amin:"",kmax:""},sort:"recent",showSold:true,mgTab:"venda"};
+const state={route:"carros",admin:false,logged:false,isAdmin:false,f:{marca:"",comb:"",caixa:"",pmax:"",amin:"",kmax:"",seg:""},more:false,sort:"recent",showSold:true,mgTab:"venda"};
 
 /* ---------- textos auxiliares ---------- */
 const title=c=>`${c.marca} ${c.modelo}`.trim()||"Viatura";
@@ -377,15 +383,18 @@ function hero(on){$("#heroBox").innerHTML=on?`<section class="hero"><div class="
 
 /* ---------- lista ---------- */
 function visibleCars(){return CARS.filter(c=>c.publicado)}
-function filtered(){const f=state.f,q=f.q.trim().toLowerCase();
+function filtered(){const f=state.f;
   let L=visibleCars().filter(c=>(state.showSold||c.estado!=="vendido")&&
-    (!q||`${c.marca} ${c.modelo} ${c.versao} ${c.cor||""} ${c.segmento||""}`.toLowerCase().includes(q))&&
-    (!f.marca||c.marca===f.marca)&&(!f.comb||c.combustivel===f.comb)&&(!f.caixa||c.caixa===f.caixa)&&
+    (!f.marca||c.marca===f.marca)&&(!f.comb||c.combustivel===f.comb)&&(!f.caixa||c.caixa===f.caixa)&&(!f.seg||c.segmento===f.seg)&&
     (!f.pmax||(+c.preco||0)<=+f.pmax)&&(!f.amin||(+c.matricula_ano||0)>=+f.amin)&&(!f.kmax||(+c.km||0)<=+f.kmax));
   const S={recent:(a,b)=>(b.ordem-a.ordem)||(b.id-a.id),pasc:(a,b)=>(+a.preco||9e9)-(+b.preco||9e9),pdesc:(a,b)=>(+b.preco||0)-(+a.preco||0),
     kasc:(a,b)=>(+a.km||0)-(+b.km||0),anew:(a,b)=>(+b.matricula_ano||0)-(+a.matricula_ano||0)};
   L.sort(S[state.sort]||S.recent);
   return L.sort((a,b)=>(a.estado==="vendido")-(b.estado==="vendido"))}
+/* Conta viaturas por valor (só mostra opções que existem, ex.: "BMW (1)"). A ordem segue a lista do Standvirtual; valores fora da lista vão no fim. */
+function counted(k,base,cur){const n={};visibleCars().filter(c=>state.showSold||c.estado!=="vendido").forEach(c=>{const v=c[k];if(v)n[v]=(n[v]||0)+1});
+  const extra=Object.keys(n).filter(v=>!base.includes(v)).sort((a,b)=>a.localeCompare(b,"pt"));
+  return [...base,...extra].filter(v=>n[v]||v===cur).map(v=>`<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(v)} (${n[v]||0})</option>`).join("")}
 const uniq=k=>[...new Set(visibleCars().map(c=>c[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"pt"));
 function card(c){const n=(c.fotos||[]).length;
   return `<a class="car ${c.estado==="vendido"?"is-sold":""}" href="#carro/${c.id}">
@@ -400,16 +409,20 @@ function renderList(){
   if(!LOADED){$("#main").innerHTML=`<div class="empty">A carregar viaturas…</div>`;return}
   const f=state.f,opt=(L,cur)=>L.map(v=>`<option ${String(v)===String(cur)?"selected":""}>${esc(v)}</option>`).join("");
   const steps=(arr,cur,fmt)=>arr.map(v=>`<option value="${v}" ${String(v)===String(cur)?"selected":""}>${fmt(v)}</option>`).join("");
+  const nMore=["caixa","kmax","seg"].filter(k=>f[k]).length,active=Object.values(f).some(Boolean);
   const L=filtered(),avail=visibleCars().filter(c=>c.estado!=="vendido").length;
   $("#main").innerHTML=`
   <form class="filters" id="flt" role="search" onsubmit="return false">
-    <input class="q" type="search" name="q" placeholder="Pesquisar marca, modelo…" value="${esc(f.q)}" aria-label="Pesquisar">
-    <select name="marca" aria-label="Marca"><option value="">Marca</option>${opt(uniq("marca"),f.marca)}</select>
-    <select name="comb" aria-label="Combustível"><option value="">Combustível</option>${opt(uniq("combustivel"),f.comb)}</select>
-    <select name="caixa" aria-label="Caixa"><option value="">Caixa</option>${opt(uniq("caixa"),f.caixa)}</select>
-    <select name="pmax" aria-label="Preço até"><option value="">Preço até</option>${steps([5000,7500,10000,12500,15000,20000,25000,30000,40000],f.pmax,v=>"até "+eur(v))}</select>
-    <select name="amin" aria-label="Ano desde"><option value="">Ano desde</option>${steps([2005,2008,2010,2012,2014,2016,2018,2020,2022,2024],f.amin,v=>"desde "+v)}</select>
-    <select name="kmax" aria-label="Km até"><option value="">Km até</option>${steps([20000,50000,100000,150000,200000,250000],f.kmax,v=>"até "+num(v)+" km")}</select>
+    <select name="marca" aria-label="Marca"><option value="">Marca</option>${counted("marca",MARCAS,f.marca)}</select>
+    <select name="pmax" aria-label="Preço até"><option value="">Preço até</option>${steps(PRECOS,f.pmax,v=>"até "+eur(v))}</select>
+    <select name="amin" aria-label="Ano desde"><option value="">Ano desde</option>${steps(ANOS(),f.amin,v=>"desde "+v)}</select>
+    <select name="comb" aria-label="Combustível"><option value="">Combustível</option>${counted("combustivel",SEL.combustivel,f.comb)}</select>
+    <button type="button" class="mf" id="mf" aria-expanded="${state.more}">${state.more?"Menos filtros":"Mais filtros"}${nMore?`<b>${nMore}</b>`:""}</button>
+    ${state.more?`<div class="extra">
+    <select name="caixa" aria-label="Caixa"><option value="">Caixa</option>${counted("caixa",SEL.caixa,f.caixa)}</select>
+    <select name="kmax" aria-label="Km até"><option value="">Km até</option>${steps(KMS,f.kmax,v=>"até "+num(v)+" km")}</select>
+    <select name="seg" aria-label="Segmento"><option value="">Segmento</option>${counted("segmento",SEL.segmento,f.seg)}</select>
+    ${active?`<button type="button" class="clr" id="clr">Limpar filtros</button>`:""}</div>`:""}
   </form>
   <div class="bar"><h2>${L.length===visibleCars().length?`${avail} ${avail===1?"viatura disponível":"viaturas disponíveis"}`:`${L.length} ${L.length===1?"resultado":"resultados"}`}</h2>
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="showSold" ${state.showSold?"checked":""}> Mostrar vendidos</label>
@@ -418,7 +431,9 @@ function renderList(){
   ${reviewsHtml()}
   <div class="procura"><div><h3>Não encontrou o que procura?</h3><p>Diga-nos a marca, o modelo e o orçamento. Avisamos por email assim que chegar uma viatura assim.</p></div><a class="btn acc" href="#procuro">O que procuras?</a></div>`;
   $("#sort").value=state.sort;
-  $("#flt").oninput=e=>{const t=e.target;state.f[t.name]=t.value;if(t.name==="q"){clearTimeout(renderList.t);renderList.t=setTimeout(()=>{const pos=t.selectionStart;renderList();const q=$("#flt [name=q]");q.focus();q.setSelectionRange(pos,pos)},250)}else renderList()};
+  $("#flt").oninput=e=>{const t=e.target;state.f[t.name]=t.value;renderList()};
+  $("#mf").onclick=()=>{state.more=!state.more;renderList()};
+  if($("#clr"))$("#clr").onclick=()=>{for(const k in state.f)state.f[k]="";renderList()};
   $("#sort").onchange=e=>{state.sort=e.target.value;renderList()};
   $("#showSold").onchange=e=>{state.showSold=e.target.checked;renderList()};
 }
@@ -554,9 +569,9 @@ function renderProcuro(){hero(false);
   <p>Diga-nos que viatura procura. Quando entrar no stand uma que encaixe, enviamos-lhe um email (e ligamos, se deixar o telemóvel).</p>
   <form class="form box" id="wishForm" data-t="${Date.now()}" novalidate>
     <div class="fgrid">
-      <label class="f">Marca <input name="marca" list="dlMarcas" maxlength="60" placeholder="Ex.: Renault"><datalist id="dlMarcas">${marcas.map(m=>`<option value="${esc(m)}">`).join("")}</datalist></label>
+      <label class="f">Marca <input name="marca" list="dlMarcas" maxlength="60" placeholder="Ex.: Renault"><datalist id="dlMarcas">${[...new Set([...marcas,...MARCAS])].map(m=>`<option value="${esc(m)}">`).join("")}</datalist></label>
       <label class="f">Modelo <input name="modelo" maxlength="60" placeholder="Ex.: Clio"></label>
-      <label class="f">Combustível <select name="combustivel"><option value="">Tanto faz</option><option>Gasolina</option><option>Diesel</option><option>Híbrido</option><option>Híbrido Plug-In</option><option>Elétrico</option><option>GPL</option></select></label>
+      <label class="f">Combustível <select name="combustivel"><option value="">Tanto faz</option>${SEL.combustivel.map(o=>`<option>${o}</option>`).join("")}<option value="Híbrido">Qualquer híbrido</option></select></label>
       <label class="f">Caixa <select name="caixa"><option value="">Tanto faz</option><option>Manual</option><option>Automática</option></select></label>
       <label class="f">Orçamento até (€) <input name="preco_max" type="number" min="0" step="500" inputmode="numeric" placeholder="Ex.: 15000"></label>
       <label class="f">Ano desde <input name="ano_min" type="number" min="1990" max="${new Date().getFullYear()}" inputmode="numeric" placeholder="Ex.: 2018"></label>
@@ -601,7 +616,7 @@ function renderRetoma(carId){hero(false);RET_PH=[];
       <label class="f">Versão / motor <span class="opt">(opcional)</span><input name="versao" maxlength="60" placeholder="Ex.: 1.6 TDI Highline"></label>
       <label class="f">Ano <input name="ano" type="number" required min="1980" max="${new Date().getFullYear()}" inputmode="numeric"></label>
       <label class="f">Quilómetros <input name="km" type="number" required min="0" step="1000" inputmode="numeric"></label>
-      <label class="f">Combustível <select name="combustivel"><option>Gasolina</option><option>Diesel</option><option>Híbrido</option><option>Híbrido Plug-In</option><option>Elétrico</option><option>GPL</option></select></label>
+      <label class="f">Combustível <select name="combustivel">${SEL.combustivel.map(o=>`<option>${o}</option>`).join("")}</select></label>
       <label class="f">Caixa <select name="caixa"><option>Manual</option><option>Automática</option></select></label>
       <label class="f">Matrícula <span class="opt">(opcional)</span><input name="matricula" maxlength="10" placeholder="AA-00-AA" autocapitalize="characters"></label>
     </div>
@@ -726,15 +741,22 @@ function statsBox(){if(!STATS.length)return `<details class="panel"><summary>�
     return `<li><b>${esc(title(c))}</b> <span class="small">${esc(c.versao)}</span><span class="nums">👁 ${a.views} · ☎ ${a.contacts}</span></li>`}).join("")}</ol>
     <p class="small" style="margin-top:6px">👁 = abriram a viatura · ☎ = carregaram em ligar, WhatsApp ou enviaram pedido. As suas visitas não contam.</p></details>`}
 
-const SEL={combustivel:["Gasolina","Diesel","Híbrido","Híbrido Plug-In","Elétrico","GPL"],caixa:["Manual","Automática"],tracao:["Dianteira","Traseira","Integral"],
+/* Listas iguais às do Standvirtual. No filtro só aparecem as que têm viaturas. */
+const MARCAS=["Abarth","Aiways","Aixam","Alfa Romeo","Alpine","Aston Martin","Audi","Austin","Austin Healey","Bentley","BMW","BYD","Cadillac","Chevrolet","Chrysler","Citroën","Cupra","Dacia","Daewoo","Daihatsu","Dodge","DR","DS","Ferrari","Fiat","Fisker","Ford","Genesis","Honda","Hummer","Hyundai","Infiniti","Isuzu","Iveco","Jaecoo","Jaguar","Jeep","KGM","Kia","Lada","Lamborghini","Lancia","Land Rover","Leapmotor","Lexus","Ligier","Lotus","Lynk & Co","Mahindra","Maserati","Mazda","McLaren","Mercedes-Benz","MG","Microcar","Mini","Mitsubishi","Morgan","Nissan","Omoda","Opel","Peugeot","Piaggio","Polestar","Porsche","Renault","Rolls-Royce","Rover","Saab","Seat","Skoda","Smart","SsangYong","Subaru","Suzuki","Tesla","Toyota","Volkswagen","Volvo","Xpeng"];
+document.getElementById("dlMarcasAll").innerHTML=MARCAS.map(m=>`<option value="${m}">`).join("");
+const PRECOS=[500,1000,1500,2000,2500,3000,4000,5000,6000,7000,8000,9000,10000,12500,15000,17500,20000,22500,25000,27500,30000,35000,40000,45000,50000,60000,70000,80000,90000,100000,125000,150000,200000];
+const ANOS=()=>{const a=[],y=new Date().getFullYear();for(let i=y;i>=1950;i--)a.push(i);return a};
+const KMS=[5000,10000,20000,30000,40000,50000,75000,100000,125000,150000,175000,200000,250000,300000];
+const SEL={combustivel:["Gasolina","Diesel","Elétrico","Híbrido (Gasolina)","Híbrido (Diesel)","Híbrido Plug-In","GPL","GNC"],caixa:["Manual","Automática"],tracao:["Dianteira","Traseira","Integral"],
   segmento:["Citadino","Utilitário","Sedan","Carrinha","SUV / TT","Monovolume","Coupé","Cabrio","Pick-up","Comercial"],origem:["Nacional","Importado"],condicao:["Usado","Seminovo","Novo"]};
-const FIELDS=[["marca","Marca","t"],["modelo","Modelo","t"],["versao","Versão","t","w2"],["preco","Preço (€)","n"],["matricula_mes","Mês","m"],["matricula_ano","Ano","n"],["km","Km","n"],
+const FIELDS=[["marca","Marca","d"],["modelo","Modelo","t"],["versao","Versão","t","w2"],["preco","Preço (€)","n"],["matricula_mes","Mês","m"],["matricula_ano","Ano","n"],["km","Km","n"],
   ["combustivel","Combustível","s"],["potencia","Potência (cv)","n"],["cilindrada","Cilindrada (cm³)","n"],["caixa","Caixa","s"],["velocidades","Velocidades","n"],["tracao","Tração","s"],
   ["segmento","Segmento","s"],["cor","Cor","t"],["portas","Portas","n"],["lugares","Lugares","n"],["origem","Origem","s"],["condicao","Estado","s"],
   ["co2","CO₂ (g/km)","n"],["consumo","Consumo","t"],["bateria_kwh","Bateria (kWh)","n"],["autonomia_km","Autonomia (km)","n"],["garantia_texto","Texto da garantia","t","w2"],["standvirtual","Link no Standvirtual","t","w2"]];
 const TOGGLES=[["iva_dedutivel","IVA dedutível"],["negociavel","Negociável"],["aceita_retoma","Aceita retoma"],["financiamento","Financiamento"],["garantia","Garantia"],["metalizado","Metalizado"],["segunda_chave","2.ª chave"],["livro_revisoes","Livro de revisões"],["nao_fumador","Não fumador"],["primeiro_dono","1 só dono"]];
 function field(c,[k,l,t,cls]){const v=c[k]??"";
   if(t==="s")return `<label class="f ${cls||""}">${l}<select data-k="${k}"><option value=""></option>${SEL[k].map(o=>`<option ${o===v?"selected":""}>${o}</option>`).join("")}${v&&!SEL[k].includes(v)?`<option selected>${esc(v)}</option>`:""}</select></label>`;
+  if(t==="d")return `<label class="f">${l}<input data-k="${k}" type="text" list="dlMarcasAll" value="${esc(v)}"></label>`;
   if(t==="m")return `<label class="f">${l}<select data-k="${k}" data-num="1"><option value=""></option>${MESES.map((m,i)=>`<option value="${i+1}" ${i+1==v?"selected":""}>${m}</option>`).join("")}</select></label>`;
   return `<label class="f ${cls||""}">${l}<input data-k="${k}" ${t==="n"?'type="number" step="any" inputmode="decimal" data-num="1"':'type="text"'} value="${esc(v)}"></label>`}
 function carEditor(c){const P=c.fotos||[],ext=P.some(u=>!u.includes("/storage/v1/"));
