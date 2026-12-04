@@ -25,7 +25,7 @@
 :root{
   --bg:#f4f5f7; --card:#fff; --ink:#14161a; --muted:#5d6470; --line:#e2e5ea;
   --dark:#0f1115; --dark2:#1a1d23; --on-dark:#f2f4f7; --on-dark-muted:#a8afba;
-  --accent:#1b1e24; --accent-ink:#fff; --accent-soft:#eceef1; --silver:#c9ced6; --red:#c8102e; --red-soft:#fdecee;
+  --accent:#c8102e; --accent-ink:#fff; --accent-soft:#fdecee; --silver:#c9ced6; --red:#c8102e; --red-soft:#fdecee;
   --ok:#14804a; --ok-bg:#e6f5ec; --warn:#b45309; --warn-bg:#fff4e0; --sold:#6b7280; --sold-bg:#eceef1;
   --wa:#1f9d55; --radius:14px; --shadow:0 1px 2px rgb(16 24 40/.06),0 6px 18px rgb(16 24 40/.07);
   --f-display:"Archivo",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -64,7 +64,7 @@ nav.menu a[aria-current="page"]{color:#fff;background:var(--dark2)}
 .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
 .btn.ghost:hover{border-color:var(--ink)}
 .top .btn.ghost{border-color:#3a3f48;color:#fff}
-.top .btn.acc,.hero .btn.acc,.procura .btn.acc{background:#fff;color:#111}
+.btn.acc{box-shadow:0 1px 0 rgb(255 255 255/.15) inset}
 .gal-thumbs button[aria-current="true"]{border-color:#111}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 .link{background:none;border:none;color:#1d4ed8;font-weight:600;padding:4px 0;text-decoration:underline}
@@ -268,7 +268,7 @@ footer a{color:var(--on-dark-muted)}
 .tog.state button[data-v="disponivel"][aria-pressed="true"]{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
 .tog.state button[data-v="reservado"][aria-pressed="true"]{border-color:#f59e0b;background:#fff4e0;color:#8a4b00}
 .tog.state button[data-v="vendido"][aria-pressed="true"]{border-color:#111;background:#111;color:#fff}
-.tog.badges2 button[aria-pressed="true"]{border-color:var(--ink);background:var(--accent-soft);color:var(--ink)}
+.tog.badges2 button[aria-pressed="true"]{border-color:var(--red);background:var(--red-soft);color:var(--red)}
 .mg-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 @media (max-width:560px){.mg label.f input,.mg label.f select,.mg label.f textarea,.login input{font-size:16px}.mg .fields{grid-template-columns:1fr 1fr}}
 </style>
