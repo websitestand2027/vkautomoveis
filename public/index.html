@@ -75,6 +75,16 @@ nav.menu a[aria-current="page"]{color:#fff;background:var(--dark2)}
 /* hero */
 .hero{background:linear-gradient(180deg,var(--dark) 0%,var(--dark2) 100%);color:var(--on-dark);padding:34px 0 30px}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.strap{display:inline-flex;gap:14px;background:var(--accent);color:#fff;font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:14px;padding:6px 14px;border-radius:6px;margin-bottom:14px}
+.perks .rate{background:#fff;color:#111;font-size:13.5px;font-weight:700;padding:5px 11px;border-radius:99px;text-decoration:none}
+.reviews{margin-top:26px}
+.reviews .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.reviews .head h2{font-size:22px}
+.rv{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.rv figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:8px}
+.rv .st{color:#f5a623;letter-spacing:2px}
+.rv blockquote{margin:0;font-size:15px}
+.rv figcaption{font-size:13.5px;color:var(--muted);margin-top:auto}
 .hero h1{font-size:clamp(28px,4.6vw,46px);font-weight:800;letter-spacing:-.01em}
 .hero h1 em{font-style:normal;background:linear-gradient(180deg,#fff 10%,#9aa1ab 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--on-dark-muted);margin:.5em 0 0;max-width:60ch}
@@ -288,7 +298,7 @@ footer a{color:var(--on-dark-muted)}
 
 <footer>
   <div class="wrap">
-    <span><b style="color:#fff">VK Automóveis</b> · <span id="footAddr"></span></span>
+    <span><b style="color:#fff">VK Automóveis</b> · <span id="footAddr"></span><br><span id="footTel"></span></span>
     <span><a href="#sobre">Contactos e horário</a> · <a href="#privacidade">Privacidade</a> · <a id="footFb" href="#" target="_blank" rel="noopener">Facebook</a></span>
   </div>
 </footer>
@@ -304,11 +314,16 @@ const CFG={
   NOTIFY:"websitestand2027@gmail.com", // email que recebe os pedidos (FormSubmit). Depois de ativado, pode trocar-se pelo código aleatório que o FormSubmit envia.
   NAME:"VK Automóveis",
   PHONE:"962348558",
+  PHONE2:"913526830",
+  EMAIL:"automoveis.vk@gmail.com",
   ADDRESS:"Travessa da Alegria 46, 4475-310 Maia",
   MAPS:"https://www.google.com/maps/place/VKAUTOM%C3%93VEIS/@41.2079749,-8.5988033,17z",
   MAP_EMBED:"https://www.google.com/maps?q=VKAUTOM%C3%93VEIS%2C%20Travessa%20da%20Alegria%2046%2C%20Maia&ll=41.2079749,-8.5988033&z=16&output=embed",
   FACEBOOK:"https://www.facebook.com/people/VKAutom%C3%B3veis/100078874001751/",
   SINCE:2007,
+  // Avaliações do Google: nota, nº de avaliações e algumas de 5 estrelas (copiar do Google Maps).
+  RATING:null, RATING_N:null,
+  REVIEWS:[ /* {nome:"Nome A.", texto:"…", quando:"há 2 meses"} */ ],
   HOURS:[["Segunda-feira","08:30–18:30"],["Terça-feira","08:30–18:30"],["Quarta-feira","08:30–18:30"],["Quinta-feira","08:30–18:30"],["Sexta-feira","08:30–18:30"],["Sábado","08:30–17:00"],["Domingo","Encerrado"]]
 };
 /* ================================================ */
@@ -321,6 +336,9 @@ const num=n=>n==null||n===""?"":grp(+n);
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const telHref="tel:+351"+CFG.PHONE.replace(/\D/g,"");
 const telTxt=CFG.PHONE.replace(/\D/g,"").replace(/(\d{3})(\d{3})(\d{3})/,"$1 $2 $3");
+const tel2Href="tel:+351"+CFG.PHONE2.replace(/\D/g,"");
+const tel2Txt=CFG.PHONE2.replace(/\D/g,"").replace(/(\d{3})(\d{3})(\d{3})/,"$1 $2 $3");
+const mailHref=(s,b)=>"mailto:"+CFG.EMAIL+(s?"?subject="+encodeURIComponent(s)+(b?"&body="+encodeURIComponent(b):""):"");
 const waHref=t=>"https://wa.me/351"+CFG.PHONE.replace(/\D/g,"")+(t?"?text="+encodeURIComponent(t):"");
 const sb=CFG.SB_URL&&CFG.SB_KEY&&window.supabase?supabase.createClient(CFG.SB_URL,CFG.SB_KEY):null;
 let CARS=[],LOADED=false,LOAD_ERR=false;
@@ -343,17 +361,18 @@ function priceHtml(c,big){const down=c.selo_baixou&&c.preco_antes&&+c.preco_ante
 
 /* ---------- topo e rodapé ---------- */
 fetch("/logo.svg").then(r=>r.text()).then(s=>{$("#logo").innerHTML=s}).catch(()=>{$("#logo").textContent="VK AUTOMÓVEIS"});
-$("#topCall").href=telHref;$("#topCallTxt").textContent=telTxt;$("#footAddr").textContent=CFG.ADDRESS;$("#footFb").href=CFG.FACEBOOK;
+$("#topCall").href=telHref;$("#topCallTxt").textContent=telTxt;$("#footAddr").textContent=CFG.ADDRESS;$("#footTel").innerHTML=`<a href="${telHref}">${telTxt}</a> · <a href="${tel2Href}">${tel2Txt}</a> · <a href="${mailHref()}">${CFG.EMAIL}</a>`;$("#footFb").href=CFG.FACEBOOK;
 $("#fabWa").href=waHref("Olá! Vi o vosso site e gostava de saber mais.");
 document.addEventListener("click",e=>{const a=e.target.closest('a[href^="tel:"],a[href^="https://wa.me"]');if(a&&a.dataset.car)track(a.dataset.car,"contact")});
 
 function setMenu(){document.querySelectorAll("nav.menu a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+state.route||(state.route==="carro"&&a.getAttribute("href")==="#carros")));
   document.querySelectorAll("nav.menu a[aria-current]").forEach(a=>a.setAttribute("aria-current","page"))}
 function hero(on){$("#heroBox").innerHTML=on?`<section class="hero"><div class="wrap"><div>
-  <h1>Automóveis usados com <em>confiança</em>, na Maia</h1>
-  <p>Viaturas selecionadas e verificadas, prontas a sair. Venha ver, experimente e leve com garantia.</p>
-  <div class="perks"><span>✓ Garantia de 18 meses</span><span>✓ Financiamento</span><span>✓ Aceitamos retoma</span><span>✓ Desde ${CFG.SINCE}</span></div></div>
-  <div class="cta"><a class="btn acc" href="${telHref}">Ligar ${telTxt}</a><a class="btn wa" href="${waHref("Olá! Vi o vosso site e gostava de saber mais.")}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" style="border-color:#3a3f48;color:#fff" href="#retoma">Avaliar a minha retoma</a></div>
+  <div class="strap"><span>» Compra</span><span>» Venda</span><span>» Troca</span></div>
+  <h1>O seu próximo carro <em>está na Maia</em></h1>
+  <p>Viaturas selecionadas e verificadas. Venha ver!</p>
+  <div class="perks"><span>✓ Garantia de 18 meses</span><span>✓ Financiamento</span><span>✓ Aceitamos retoma</span><span>✓ Desde ${CFG.SINCE}</span>${CFG.RATING?`<a href="#avaliacoes" class="rate">★ ${String(CFG.RATING).replace(".",",")} no Google${CFG.RATING_N?` (${CFG.RATING_N})`:""}</a>`:""}</div></div>
+  <div class="cta"><a class="btn acc" href="${mailHref("Pedido de informação – site")}">✉ Enviar e-mail</a><a class="btn wa" href="${waHref("Olá! Vi o vosso site e gostava de saber mais.")}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" style="border-color:#3a3f48;color:#fff" href="#retoma">Avaliar a minha retoma</a></div>
   </div></section>`:""}
 
 /* ---------- lista ---------- */
@@ -396,6 +415,7 @@ function renderList(){
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="showSold" ${state.showSold?"checked":""}> Mostrar vendidos</label>
     <select class="sort" id="sort" aria-label="Ordenar"><option value="recent">Mais recentes</option><option value="pasc">Preço: mais baixo</option><option value="pdesc">Preço: mais alto</option><option value="kasc">Menos km</option><option value="anew">Ano: mais novo</option></select></div></div>
   ${L.length?`<div class="grid">${L.map(card).join("")}</div>`:`<div class="empty"><b>Não temos neste momento uma viatura com estes critérios.</b><br>Diga-nos o que procura e avisamos quando chegar.<br><a class="btn acc" href="#procuro">O que procuras?</a></div>`}
+  ${reviewsHtml()}
   <div class="procura"><div><h3>Não encontrou o que procura?</h3><p>Diga-nos a marca, o modelo e o orçamento. Avisamos por email assim que chegar uma viatura assim.</p></div><a class="btn acc" href="#procuro">O que procuras?</a></div>`;
   $("#sort").value=state.sort;
   $("#flt").oninput=e=>{const t=e.target;state.f[t.name]=t.value;if(t.name==="q"){clearTimeout(renderList.t);renderList.t=setTimeout(()=>{const pos=t.selectionStart;renderList();const q=$("#flt [name=q]");q.focus();q.setSelectionRange(pos,pos)},250)}else renderList()};
@@ -403,6 +423,9 @@ function renderList(){
   $("#showSold").onchange=e=>{state.showSold=e.target.checked;renderList()};
 }
 
+function reviewsHtml(){if(!CFG.REVIEWS.length)return "";
+  return `<section class="reviews" id="avaliacoes"><div class="head"><h2>O que dizem os nossos clientes</h2>${CFG.RATING?`<a href="${CFG.MAPS}" target="_blank" rel="noopener"><b>★ ${String(CFG.RATING).replace(".",",")}</b> no Google${CFG.RATING_N?` · ${CFG.RATING_N} avaliações`:""} ↗</a>`:""}</div>
+  <div class="rv">${CFG.REVIEWS.map(r=>`<figure><div class="st" aria-label="5 estrelas">★★★★★</div><blockquote>“${esc(r.texto)}”</blockquote><figcaption>${esc(r.nome)}${r.quando?` · ${esc(r.quando)}`:""} · Google</figcaption></figure>`).join("")}</div></section>`}
 /* ---------- página do carro ---------- */
 function gallery(c){const P=c.fotos||[];if(!P.length)return `<div class="gal-main"><div class="gal-track"></div></div>`;
   return `<div class="gal"><div class="gal-main"><div class="gal-track" id="galT">${P.map((u,i)=>`<img src="${esc(u)}" alt="${esc(title(c))}, foto ${i+1}" ${i?'loading="lazy"':""}>`).join("")}</div>
@@ -450,7 +473,7 @@ function renderCar(id){
         <a class="btn ghost" href="#retoma/${c.id}">Avaliar retoma</a>`}
         <button class="link full" data-share="${c.id}" style="justify-self:center">🔗 Partilhar esta viatura</button></div>
     </div>
-    <div class="box small">📍 ${esc(CFG.ADDRESS)}<br>Seg. a sex. 08:30–18:30 · Sáb. 08:30–17:00</div></aside>
+    <div class="box small">📞 <a href="${telHref}">${telTxt}</a> · <a href="${tel2Href}">${tel2Txt}</a><br>✉ <a href="${mailHref(`${title(c)} ${c.versao}`)}">${esc(CFG.EMAIL)}</a><br>📍 ${esc(CFG.ADDRESS)}<br>Seg. a sex. 08:30–18:30 · Sáb. 08:30–17:00</div></aside>
   </div>`;
   window.scrollTo(0,0);
   const t=$("#galT");if(t)t.addEventListener("scroll",()=>{clearTimeout(galSync.t);galSync.t=setTimeout(galSync,60)},{passive:true});
@@ -622,7 +645,8 @@ function renderSobre(){hero(false);const today=(new Date().getDay()+6)%7;
   $("#main").innerHTML=`<div class="page" style="max-width:980px"><h1>Contactos</h1>
   <p>A VK Automóveis vende automóveis na Maia desde ${CFG.SINCE}. Cada viatura é selecionada e verificada antes de chegar ao stand. Venha ver, experimente e fale connosco sobre financiamento e retoma.</p>
   <div class="contact-grid">
-    <div class="box"><div class="label">Telefone</div><b class="big">${telTxt}</b><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn acc" href="${telHref}">Ligar</a><a class="btn wa" href="${waHref("Olá! Vi o vosso site e gostava de saber mais.")}" target="_blank" rel="noopener">WhatsApp</a></div><p class="small" style="margin-top:8px">Chamada para a rede móvel nacional.</p></div>
+    <div class="box"><div class="label">Telefones</div><b class="big">${telTxt}<br>${tel2Txt}</b><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn acc" href="${telHref}">Ligar ${telTxt}</a><a class="btn ghost" href="${tel2Href}">Ligar ${tel2Txt}</a><a class="btn wa" href="${waHref("Olá! Vi o vosso site e gostava de saber mais.")}" target="_blank" rel="noopener">WhatsApp</a></div><p class="small" style="margin-top:8px">Chamada para a rede móvel nacional.</p></div>
+    <div class="box"><div class="label">Email</div><b class="big" style="font-size:18px">${esc(CFG.EMAIL)}</b><a class="btn ghost" href="${mailHref("Pedido de informação – site")}">✉ Enviar e-mail</a></div>
     <div class="box"><div class="label">Morada</div><b class="big" style="font-size:18px">${esc(CFG.ADDRESS)}</b><a class="btn ghost" href="${CFG.MAPS}" target="_blank" rel="noopener">Abrir no Google Maps</a></div>
     <div class="box"><div class="label">Horário</div><table class="hours">${CFG.HOURS.map(([d,h],i)=>`<tr class="${i===today?"today":""}"><td>${d}</td><td>${h}</td></tr>`).join("")}</table></div>
   </div>
@@ -632,7 +656,7 @@ function renderPriv(){hero(false);$("#main").innerHTML=`<div class="page"><h1>Pr
   <p>Este site não usa cookies de publicidade nem de seguimento. Conta apenas quantas vezes cada viatura é aberta, sem saber quem a abriu.</p>
   <h2>Dados que nos envia</h2><p>Quando pede informações, um test drive, uma avaliação de retoma ou um aviso ("O que procuras?"), guardamos o nome, o telemóvel, o email e o que escrever, e as fotos da retoma, se as enviar. Usamos estes dados só para lhe responder sobre esse pedido. Não os vendemos nem partilhamos para publicidade.</p>
   <h2>Onde ficam</h2><p>Os dados ficam guardados na Supabase (servidores na União Europeia). O aviso por email dos pedidos passa pelo serviço FormSubmit.</p>
-  <h2>Os seus direitos</h2><p>Pode pedir a qualquer momento para ver, corrigir ou apagar os seus dados, pelo telefone ${telTxt} ou na morada ${esc(CFG.ADDRESS)}. Os pedidos tratados são apagados ao fim de 12 meses.</p></div>`}
+  <h2>Os seus direitos</h2><p>Pode pedir a qualquer momento para ver, corrigir ou apagar os seus dados, pelo telefone ${telTxt}, pelo email ${CFG.EMAIL} ou na morada ${esc(CFG.ADDRESS)}. Os pedidos tratados são apagados ao fim de 12 meses.</p></div>`}
 
 /* ---------- estatística simples (sem cookies) ---------- */
 function track(id,kind){if(!sb||state.admin)return;try{if(localStorage.getItem("noTrack"))return;
