@@ -1,3 +1,4 @@
+// Worker: serve o site (pasta public) e, em /carro/<id>, devolve-o com a pré-visualização (foto, nome, preço) da viatura.
 // Página de partilha de uma viatura: devolve o site com a pré-visualização (foto, nome, preço) dessa viatura.
 const SB_URL = "https://kgirribgjkmzstxknzcl.supabase.co";  // igual ao CFG.SB_URL do index.html
 const SB_KEY = "sb_publishable_HlUF9sJJbYKJWy53VnQBZg_Vcr4KfS3";  // igual ao CFG.SB_KEY do index.html
@@ -5,11 +6,19 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const grp = n => String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const eur = n => grp(n) + " €";
 
-export async function onRequestGet({ params, request, env }) {
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const m = url.pathname.match(/^\/carro\/(\d+)/);
+    if (!m) return env.ASSETS.fetch(request);
+    return carPage(request, env, m[1]);
+  }
+};
+
+async function carPage(request, env, id) {
   const origin = new URL(request.url).origin;
   const page = await env.ASSETS.fetch(new Request(origin + "/"));
   let html = await page.text();
-  const id = String(params.id || "").replace(/\D/g, "");
   try {
     const h = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` };
     const r = await fetch(`${SB_URL}/rest/v1/cars?id=eq.${id}&publicado=eq.true&select=marca,modelo,versao,preco,km,matricula_ano,combustivel,estado,fotos`, { headers: h });
