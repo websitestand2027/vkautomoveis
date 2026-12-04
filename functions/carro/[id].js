@@ -1,0 +1,28 @@
+// Página de partilha de uma viatura: devolve o site com a pré-visualização (foto, nome, preço) dessa viatura.
+const SB_URL = "";  // igual ao CFG.SB_URL do index.html
+const SB_KEY = "";  // igual ao CFG.SB_KEY do index.html
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const eur = n => Math.round(+n).toLocaleString("pt-PT") + " €";
+
+export async function onRequestGet({ params, request, env }) {
+  const origin = new URL(request.url).origin;
+  const page = await env.ASSETS.fetch(new Request(origin + "/"));
+  let html = await page.text();
+  const id = String(params.id || "").replace(/\D/g, "");
+  try {
+    const h = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` };
+    const r = await fetch(`${SB_URL}/rest/v1/cars?id=eq.${id}&publicado=eq.true&select=marca,modelo,versao,preco,km,matricula_ano,combustivel,estado,fotos`, { headers: h });
+    const c = (await r.json())[0];
+    if (c) {
+      const title = `${c.marca} ${c.modelo} ${c.versao}`.trim();
+      const bits = [c.matricula_ano, c.km != null ? Math.round(c.km).toLocaleString("pt-PT") + " km" : "", c.combustivel].filter(Boolean).join(" · ");
+      const desc = c.estado === "vendido" ? `Vendido · ${bits}` : `${c.preco ? eur(c.preco) : "Sob consulta"} · ${bits}${c.estado === "reservado" ? " · Reservado" : ""}`;
+      const img = (c.fotos || [])[0];
+      const rep = (prop, val) => { html = html.replace(new RegExp(`(<meta (?:property|name)="${prop}" content=")[^"]*(")`), `$1${esc(val)}$2`); };
+      rep("og:title", title + " · VK Automóveis"); rep("og:description", desc); rep("og:url", `${origin}/carro/${id}`);
+      if (img) { rep("og:image", img); rep("twitter:image", img); }
+      html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} · VK Automóveis</title>`);
+    }
+  } catch (_) {}
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "x-robots-tag": "noindex, nofollow" } });
+}
