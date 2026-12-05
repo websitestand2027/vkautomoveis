@@ -632,7 +632,7 @@ function renderRetoma(carId){hero(false);RET_PH=[];
       <label class="f">Matrícula <input name="matricula" required maxlength="10" placeholder="AA-00-AA" autocapitalize="characters"></label>
     </div>
     <label class="f">Estado e observações <textarea name="notas" required maxlength="800" placeholder="Ex.: Revisões em dia, pneus novos, pequeno risco na porta…"></textarea></label>
-    <div><div class="label" style="margin-bottom:6px">Fotos (1 a 6) <span class="opt" style="text-transform:none;letter-spacing:0;font-weight:400">frente, traseira, lados, interior e conta-quilómetros</span></div>
+    <div><div class="label" style="margin-bottom:6px">Fotos (1 a 10) <span class="opt" style="text-transform:none;letter-spacing:0;font-weight:400">frente, traseira, lados, interior e conta-quilómetros</span></div>
       <div class="ph-up" id="retPhs"></div>
       <label class="up" style="margin-top:8px">📷 Juntar fotos<input type="file" accept="image/*" multiple id="retFile"></label></div>
     <h2 style="margin:10px 0 0">A viatura que lhe interessa</h2>
@@ -644,7 +644,7 @@ function renderRetoma(carId){hero(false);RET_PH=[];
     <p class="small">A avaliação final é feita com a viatura presente. Usamos estes dados apenas para lhe dar uma simulação. <a href="#privacidade">Privacidade</a></p>
   </form></div>`;
   const drawPh=()=>{$("#retPhs").innerHTML=RET_PH.map((p,i)=>`<div class="t"><img src="${p.url}" alt=""><button type="button" data-ret-del="${i}" aria-label="Tirar foto">×</button></div>`).join("")};
-  $("#retFile").onchange=async e=>{for(const f of [...e.target.files]){if(RET_PH.length>=6)break;const blob=await shrink(f,1280,.8);if(blob)RET_PH.push({blob,url:URL.createObjectURL(blob)})}e.target.value="";drawPh()};
+  $("#retFile").onchange=async e=>{for(const f of [...e.target.files]){if(RET_PH.length>=10)break;const blob=await shrink(f,1280,.8);if(blob)RET_PH.push({blob,url:URL.createObjectURL(blob)})}e.target.value="";drawPh()};
   $("#retPhs").onclick=e=>{const b=e.target.closest("[data-ret-del]");if(b){RET_PH.splice(+b.dataset.retDel,1);drawPh()}};
   const f=$("#retForm");
   f.onsubmit=async e=>{e.preventDefault();const msg=$("#rMsg"),b=f.querySelector("[type=submit]"),g=n=>f.elements[n].value.trim();
