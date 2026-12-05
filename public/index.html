@@ -431,7 +431,7 @@ function hero(on){$("#heroBox").innerHTML=on?`<section class="hero"><div class="
   <div class="strap"><span>» Compra</span><span>» Venda</span><span>» Troca</span></div>
   <h1>O seu próximo carro <em>está na Maia</em></h1>
   <p>Viaturas selecionadas e verificadas. Venha ver!</p>
-  <div class="perks"><span>✓ Garantia de 18 meses</span><span>✓ Financiamento</span><span>✓ Aceitamos retoma</span><span>✓ Desde ${CFG.SINCE}</span>${CFG.RATING?`<a href="#avaliacoes" class="rate">★ ${String(CFG.RATING).replace(".",",")} no Google${CFG.RATING_N?` (${CFG.RATING_N})`:""}</a>`:""}</div></div>
+  <div class="perks"><span>✓ Garantia de 18 meses</span><span>✓ Financiamento</span><span>✓ Aceitamos retoma</span><span>✓ Desde ${CFG.SINCE}</span></div></div>
   <div class="cta"><a class="btn acc" data-copymail href="${mailHref("Pedido de informação – site")}">✉ Enviar e-mail</a><a class="btn wa" href="${waHref("Olá! Vi o vosso site e gostava de saber mais.")}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" style="border-color:#3a3f48;color:#fff" href="#retoma">Avaliar a minha retoma</a></div>
   </div></section>`:""}
 
