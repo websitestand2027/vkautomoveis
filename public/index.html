@@ -307,6 +307,7 @@ footer a{color:var(--on-dark-muted)}
     <span><b style="color:#fff">VK Automóveis</b> · <span id="footAddr"></span><br><span id="footTel"></span></span>
     <span><a href="#sobre">Contactos e horário</a> · <a href="#privacidade">Privacidade</a> · <a id="footFb" href="#" target="_blank" rel="noopener">Facebook</a></span>
   </div>
+  <div class="wrap" style="display:block;text-align:center;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;opacity:.8">Website TESTE criado por Rui Correia, NIF 232786992</div>
 </footer>
 <a class="fab" id="fabWa" href="#" target="_blank" rel="noopener" aria-label="Falar por WhatsApp"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7a.6.6 0 0 0 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8 1 3.9.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.6-.4z"/></svg></a>
 <div id="layer"></div>
@@ -532,8 +533,8 @@ function notify(subject,fields,replyto){if(!CFG.NOTIFY)return;
     body:JSON.stringify({_subject:subject,_template:"table",_captcha:"false",...(replyto?{_replyto:replyto}:{}),...fields})}).catch(()=>{})}
 const contactFields=(req)=>`<div class="fgrid">
   <label class="f">Nome <input name="nome" required maxlength="100" autocomplete="name"></label>
-  <label class="f">Telemóvel <input name="telefone" type="tel" inputmode="tel" ${req==="tel"?"required":""} maxlength="16" autocomplete="tel" placeholder="9xx xxx xxx"></label>
-  <label class="f">Email ${req==="tel"?'<span class="opt">(opcional)</span>':""} <input name="email" type="email" ${req==="email"?"required":""} maxlength="200" autocomplete="email" placeholder="nome@exemplo.pt"></label></div>
+  <label class="f">Telemóvel <input name="telefone" type="tel" inputmode="tel" ${req!=="email"?"required":""} maxlength="16" autocomplete="tel" placeholder="9xx xxx xxx"></label>
+  <label class="f">Email ${req==="tel"?'<span class="opt">(opcional)</span>':""} <input name="email" type="email" ${req!=="tel"?"required":""} maxlength="200" autocomplete="email" placeholder="nome@exemplo.pt"></label></div>
   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">`;
 async function readContact(form,msg,needEmail){const g=n=>form.elements[n];
   if(g("website").value)return null;
@@ -541,6 +542,7 @@ async function readContact(form,msg,needEmail){const g=n=>form.elements[n];
   const nome=g("nome").value.trim();if(!nome)return bad(g("nome"),msg,"Falta o nome."),null;
   let telefone=g("telefone").value.trim()||null,email=g("email").value.trim()||null;
   if(!telefone&&!email)return bad(g("telefone"),msg,"Deixe um telemóvel ou um email para o contactarmos."),null;
+  if(needEmail==="all"&&!telefone)return bad(g("telefone"),msg,"Falta o telemóvel."),null;
   if(needEmail&&!email)return bad(g("email"),msg,"Falta o email: é para lá que enviamos o aviso."),null;
   if(telefone){const p=checkPhone(telefone);if(p.err)return bad(g("telefone"),msg,p.err),null;telefone=p.ok}
   if(email){say(msg,"A verificar…");const m=await checkEmail(email);if(m.err)return bad(g("email"),msg,m.err),null;email=m.ok}
@@ -622,21 +624,22 @@ function renderRetoma(carId){hero(false);RET_PH=[];
     <div class="fgrid">
       <label class="f">Marca <input name="marca" required maxlength="40" placeholder="Ex.: Volkswagen"></label>
       <label class="f">Modelo <input name="modelo" required maxlength="40" placeholder="Ex.: Golf"></label>
-      <label class="f">Versão / motor <span class="opt">(opcional)</span><input name="versao" maxlength="60" placeholder="Ex.: 1.6 TDI Highline"></label>
+      <label class="f">Versão / motor <input name="versao" required maxlength="60" placeholder="Ex.: 1.6 TDI Highline"></label>
       <label class="f">Ano <input name="ano" type="number" required min="1980" max="${new Date().getFullYear()}" inputmode="numeric"></label>
       <label class="f">Quilómetros <input name="km" type="number" required min="0" step="1000" inputmode="numeric"></label>
-      <label class="f">Combustível <select name="combustivel">${SEL.combustivel.map(o=>`<option>${o}</option>`).join("")}</select></label>
-      <label class="f">Caixa <select name="caixa"><option>Manual</option><option>Automática</option></select></label>
-      <label class="f">Matrícula <span class="opt">(opcional)</span><input name="matricula" maxlength="10" placeholder="AA-00-AA" autocapitalize="characters"></label>
+      <label class="f">Combustível <select name="combustivel" required><option value="">Escolher…</option>${SEL.combustivel.map(o=>`<option>${o}</option>`).join("")}</select></label>
+      <label class="f">Caixa <select name="caixa" required><option value="">Escolher…</option><option>Manual</option><option>Automática</option></select></label>
+      <label class="f">Matrícula <input name="matricula" required maxlength="10" placeholder="AA-00-AA" autocapitalize="characters"></label>
     </div>
-    <label class="f">Estado e observações <span class="opt">(opcional)</span><textarea name="notas" maxlength="800" placeholder="Ex.: Revisões em dia, pneus novos, pequeno risco na porta…"></textarea></label>
-    <div><div class="label" style="margin-bottom:6px">Fotos (até 6) <span class="opt" style="text-transform:none;letter-spacing:0;font-weight:400">frente, traseira, lados, interior e conta-quilómetros</span></div>
+    <label class="f">Estado e observações <textarea name="notas" required maxlength="800" placeholder="Ex.: Revisões em dia, pneus novos, pequeno risco na porta…"></textarea></label>
+    <div><div class="label" style="margin-bottom:6px">Fotos (1 a 6) <span class="opt" style="text-transform:none;letter-spacing:0;font-weight:400">frente, traseira, lados, interior e conta-quilómetros</span></div>
       <div class="ph-up" id="retPhs"></div>
       <label class="up" style="margin-top:8px">📷 Juntar fotos<input type="file" accept="image/*" multiple id="retFile"></label></div>
     <h2 style="margin:10px 0 0">A viatura que lhe interessa</h2>
-    <label class="f">Carro em que está interessado <select name="interesse"><option value="">Ainda não sei / quero ver opções</option>${avail.map(c=>`<option value="${c.id}" ${c.id==carId?"selected":""}>${esc(title(c))} ${esc(c.versao)} · ${dateTxt(c)} · ${eur(c.preco)}</option>`).join("")}</select></label>
+    <label class="f">Carro em que está interessado <select name="interesse" required><option value="">Escolher…</option><option value="nenhum">Ainda não sei / quero ver opções</option>${avail.map(c=>`<option value="${c.id}" ${c.id==carId?"selected":""}>${esc(title(c))} ${esc(c.versao)} · ${dateTxt(c)} · ${eur(c.preco)}</option>`).join("")}</select></label>
     <h2 style="margin:10px 0 0">Os seus contactos</h2>
-    ${contactFields("tel")}
+    ${contactFields("all")}
+    <p class="small" style="margin:0">Todos os campos são obrigatórios.</p>
     <button class="btn acc" type="submit">Pedir avaliação</button><p class="msg" id="rMsg" aria-live="polite"></p>
     <p class="small">A avaliação final é feita com a viatura presente. Usamos estes dados só para lhe responder. <a href="#privacidade">Privacidade</a></p>
   </form></div>`;
@@ -645,8 +648,12 @@ function renderRetoma(carId){hero(false);RET_PH=[];
   $("#retPhs").onclick=e=>{const b=e.target.closest("[data-ret-del]");if(b){RET_PH.splice(+b.dataset.retDel,1);drawPh()}};
   const f=$("#retForm");
   f.onsubmit=async e=>{e.preventDefault();const msg=$("#rMsg"),b=f.querySelector("[type=submit]"),g=n=>f.elements[n].value.trim();
-    for(const n of ["marca","modelo","ano","km"])if(!g(n))return bad(f.elements[n],msg,"Falta preencher: "+f.elements[n].closest("label").firstChild.textContent.trim().toLowerCase()+".");
-    b.disabled=true;const ct=await readContact(f,msg);if(!ct){b.disabled=false;return}
+    for(const n of ["marca","modelo","versao","ano","km","combustivel","caixa","matricula","notas"])if(!g(n))return bad(f.elements[n],msg,"Falta preencher: "+f.elements[n].closest("label").firstChild.textContent.trim().toLowerCase()+".");
+    const ano=+g("ano"),yr=new Date().getFullYear();if(ano<1950||ano>yr)return bad(f.elements.ano,msg,`O ano tem de estar entre 1950 e ${yr}.`);
+    if(g("matricula").replace(/[^a-z0-9]/gi,"").length<6)return bad(f.elements.matricula,msg,"A matrícula parece incompleta (ex.: AA-00-AA).");
+    if(!RET_PH.length){say(msg,"Junte pelo menos uma foto do carro.","err");$("#retFile").closest("label").scrollIntoView({block:"center"});return}
+    if(!g("interesse"))return bad(f.elements.interesse,msg,"Escolha o carro em que está interessado (ou “Ainda não sei”).");
+    b.disabled=true;const ct=await readContact(f,msg,"all");if(!ct){b.disabled=false;return}
     const ret={marca:g("marca"),modelo:g("modelo"),versao:g("versao"),ano:+g("ano"),km:+g("km"),combustivel:g("combustivel"),caixa:g("caixa"),matricula:g("matricula").toUpperCase(),notas:g("notas")};
     const c=CARS.find(x=>x.id==g("interesse"));
     const fotos=[];for(let i=0;i<RET_PH.length;i++){say(msg,`A enviar foto ${i+1} de ${RET_PH.length}…`);
