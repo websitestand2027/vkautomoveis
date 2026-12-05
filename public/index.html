@@ -369,7 +369,7 @@ body.has-cmp .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .cmp-t thead th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
 .cmp-car{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:inherit}
 .cmp-car .ph{position:relative;display:block;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#dfe3e8;margin-bottom:6px}
-.cmp-car .ph img{width:100%;height:100%;object-fit:cover}
+.cmp-car .ph img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block}
 .cmp-car .ph em{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
 .cmp-car b{font-size:16px}.cmp-car .v{color:var(--muted);font-size:13px;font-weight:400}
 .cmp-t td.best{color:#15803d;font-weight:700;background:#f0fdf4}
