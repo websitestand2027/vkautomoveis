@@ -851,7 +851,7 @@ function renderSobre(){hero(false);const today=(new Date().getDay()+6)%7;
   <iframe class="map" src="${CFG.MAP_EMBED}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa: localização da VK Automóveis"></iframe>
   <p style="margin-top:14px"><a href="${CFG.FACEBOOK}" target="_blank" rel="noopener">Siga-nos no Facebook</a></p></div>`}
 function renderPriv(){hero(false);$("#main").innerHTML=`<div class="page"><h1>Privacidade</h1>
-  <p>Este site não usa cookies de publicidade nem de seguimento. Conta apenas quantas vezes cada viatura é aberta, sem saber quem a abriu.</p>
+  <p>Este site não usa cookies. Conta quantas vezes cada viatura é aberta, sem saber quem a abriu, e usa o Cloudflare Web Analytics para estatísticas de visitas agregadas e anónimas (sem cookies e sem identificar visitantes).</p>
   <h2>Dados que nos envia</h2><p>Quando pede informações, um test drive, uma avaliação de retoma ou um aviso ("O que procura?"), guardamos o nome, o telemóvel, o email e o que escrever, e as fotos da retoma, se as enviar. Usamos estes dados só para lhe responder sobre esse pedido. Não os vendemos nem partilhamos para publicidade.</p>
   <h2>Onde ficam</h2><p>Os dados ficam guardados na Supabase (servidores na União Europeia). O aviso por email dos pedidos passa pelo serviço FormSubmit.</p>
   <h2>Os seus direitos</h2><p>Pode pedir a qualquer momento para ver, corrigir ou apagar os seus dados, pelo telefone ${telTxt}, pelo email ${CFG.EMAIL} ou na morada ${esc(CFG.ADDRESS)}. Os pedidos tratados são apagados ao fim de 12 meses.</p></div>`}
