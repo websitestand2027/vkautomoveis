@@ -379,6 +379,7 @@ body.has-cmp .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .cmp-t thead th:first-child{width:140px}
 body.has-cmp #main{padding-bottom:96px}
 @media (max-width:620px){.cmp-t thead th:first-child{width:100px}body.has-cmp #main{padding-bottom:90px}}
+.panel.cf{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -917,6 +918,9 @@ function wishesBox(){if(!WISHES.length)return `<details class="panel"><summary>�
       <div class="row">${m.length?`<a class="btn acc" href="${gmail(w.email,`Temos uma viatura para si – ${CFG.NAME}`,body)}" target="_blank" rel="noopener">✉ Avisar pelo Gmail</a>`:""}
       <button class="link" data-wish-done="${w.id}">${m.length?"Já avisei, tirar da lista":"Apagar pedido"}</button></div></div>`}).join("");
   return `<details class="panel ${hits?"hot":""}" ${hits?"open":""}><summary>🔎 O que procuram: ${WISHES.length} ${WISHES.length>1?"pedidos":"pedido"}${hits?` · ${hits} com viatura que combina`:""}</summary>${rows}</details>`}
+/* Estatísticas do Cloudflare: abre o painel (é preciso entrar na conta Cloudflare). */
+const CF_STATS="https://dash.cloudflare.com/?to=/:account/workers/services/view/vkautomoveis/production/metrics";
+function cfBox(){return `<div class="panel cf"><a class="btn ghost" href="${CF_STATS}" target="_blank" rel="noopener">📈 Estatísticas do site (Cloudflare) ↗</a><span class="small">Visitas e pedidos ao site. Abre o painel do Cloudflare, onde é preciso entrar com a conta do site.</span></div>`}
 function statsBox(){if(!STATS.length)return `<details class="panel"><summary>📊 Mais vistos (30 dias)</summary><p class="small" style="margin-top:6px">Ainda não há dados. Aparecem à medida que as pessoas abrem as viaturas.</p></details>`;
   const tv=STATS.reduce((s,a)=>s+a.views,0),tc=STATS.reduce((s,a)=>s+a.contacts,0);
   return `<details class="panel stats"><summary>📊 Mais vistos (30 dias) · ${tv} visitas · ${tc} contactos</summary><ol>${STATS.slice(0,15).map(a=>{const c=CARS.find(x=>x.id==a.id);
@@ -984,7 +988,7 @@ async function renderAdmin(){hero(false);
   $("#main").innerHTML=`<div class="adm-top"><h1>Gestão</h1><div class="acts"><span id="saveState" aria-live="polite">Tudo guardado</span>
       <button class="btn acc" id="aNew">+ Nova viatura</button><a class="btn ghost" href="#carros">Ver o site</a><button class="btn ghost" id="aOut">Sair</button></div></div>
     <div class="banner">O que muda aqui fica guardado sozinho e aparece logo no site.</div>
-    ${leadsBox()}${wishesBox()}${statsBox()}${accountBox()}
+    ${leadsBox()}${wishesBox()}${statsBox()}${cfBox()}${accountBox()}
     <div class="mg-tabs">${[["venda","À venda"],["vendidos","Vendidos"],["rascunhos","Escondidos"]].map(([k,l])=>`<button data-mgtab="${k}" aria-pressed="${tab===k}">${l} (${groups[k].length})</button>`).join("")}</div>
     <div class="mg-list">${L.length?L.map(carEditor).join(""):`<div class="empty">${tab==="venda"?"Não há viaturas à venda. Carregue em “+ Nova viatura”.":tab==="vendidos"?"Ainda não há viaturas vendidas. Ficam aqui até as apagar.":"Não há viaturas escondidas."}</div>`}</div>`;
   $("#aOut").onclick=logout;
