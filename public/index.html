@@ -380,6 +380,7 @@ body.has-cmp .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 body.has-cmp #main{padding-bottom:96px}
 @media (max-width:620px){.cmp-t thead th:first-child{width:100px}body.has-cmp #main{padding-bottom:90px}}
 .panel.cf{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.imp .imp-row{display:flex;gap:8px}.imp input[type=url]{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 11px;border:1px solid #cfd4db;border-radius:9px}
 </style>
 </head>
 <body>
@@ -987,12 +988,17 @@ async function renderAdmin(){hero(false);
   const groups={venda:CARS.filter(c=>c.publicado&&c.estado!=="vendido"),vendidos:CARS.filter(c=>c.estado==="vendido"),rascunhos:CARS.filter(c=>!c.publicado&&c.estado!=="vendido")};
   const L=(groups[tab]||[]).slice().sort((a,b)=>(b.ordem-a.ordem)||(b.id-a.id));
   $("#main").innerHTML=`<div class="adm-top"><h1>Gestão</h1><div class="acts"><span id="saveState" aria-live="polite">Tudo guardado</span>
-      <button class="btn acc" id="aNew">+ Nova viatura</button><a class="btn ghost" href="#carros">Ver o site</a><button class="btn ghost" id="aOut">Sair</button></div></div>
+      <button class="btn acc" id="aImp">⬇ Importar do Standvirtual</button><button class="btn ghost" id="aNew">+ Nova viatura</button><a class="btn ghost" href="#carros">Ver o site</a><button class="btn ghost" id="aOut">Sair</button></div></div>
     <div class="banner">O que muda aqui fica guardado sozinho e aparece logo no site.</div>
     ${leadsBox()}${wishesBox()}${statsBox()}${cfBox()}${accountBox()}
     <div class="mg-tabs">${[["venda","À venda"],["vendidos","Vendidos"],["rascunhos","Escondidos"]].map(([k,l])=>`<button data-mgtab="${k}" aria-pressed="${tab===k}">${l} (${groups[k].length})</button>`).join("")}</div>
     <div class="mg-list">${L.length?L.map(carEditor).join(""):`<div class="empty">${tab==="venda"?"Não há viaturas à venda. Carregue em “+ Nova viatura”.":tab==="vendidos"?"Ainda não há viaturas vendidas. Ficam aqui até as apagar.":"Não há viaturas escondidas."}</div>`}</div>`;
   $("#aOut").onclick=logout;
+  $("#aImp").onclick=()=>{const b=$("#impBox");if(b){b.remove();return}
+    $(".mg-list").insertAdjacentHTML("beforebegin",`<form class="panel imp" id="impBox"><b>Importar do Standvirtual</b><p class="small" style="margin:2px 0 8px">Cole o link do anúncio. A viatura é criada com os dados e as fotos do Standvirtual.</p>
+      <div class="imp-row"><input type="url" id="impUrl" placeholder="https://www.standvirtual.com/carros/anuncio/…" required><button class="btn acc" type="submit">Importar</button></div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="impPub" checked> Publicar logo no site</label><p class="msg" id="impMsg" aria-live="polite"></p></form>`);
+    $("#impUrl").focus();$("#impBox").onsubmit=importSV};
   $("#aNew").onclick=async()=>{status("A criar…");const mx=Math.max(0,...CARS.map(c=>c.ordem||0));
     const r=await sb.from("cars").insert({marca:"Nova",modelo:"viatura",publicado:false,ordem:mx+1}).select().single();
     if(r.error)return status("Erro ao criar",1);await loadData();state.mgTab="rascunhos";renderAdmin();status("Criada. Preencha os dados e tire o “Escondido” quando estiver pronta.")};
@@ -1003,6 +1009,25 @@ async function renderAdmin(){hero(false);
     say($("#mvMsg"),r.error?"Não foi possível: "+r.error.message:`Enviado. Confirme no email atual e peça a quem recebe para confirmar em ${em.ok}.`,r.error?"err":"ok")};
 }
 async function logout(){await sb.auth.signOut();state.logged=false;state.isAdmin=false;renderAdmin()}
+/* Importar do Standvirtual (o servidor lê o anúncio; aqui grava a viatura) */
+const CAR_COLS=["marca","modelo","versao","segmento","condicao","origem","matricula_mes","matricula_ano","km","preco","combustivel","cilindrada","potencia","caixa","velocidades","tracao","co2","consumo","bateria_kwh","autonomia_km","cor","metalizado","portas","lugares","iva_dedutivel","negociavel","aceita_retoma","financiamento","garantia","garantia_texto","segunda_chave","livro_revisoes","nao_fumador","primeiro_dono","equipamento","descricao","fotos","standvirtual"];
+const svId=u=>(String(u||"").match(/ID([A-Za-z0-9]+)\.html/)||[])[1]||String(u||"").split("?")[0];
+async function importSV(e){e.preventDefault();const msg=$("#impMsg"),btn=$("#impBox [type=submit]"),url=$("#impUrl").value.trim();
+  if(!/standvirtual\.com/.test(url))return say(msg,"O link tem de ser de um anúncio do Standvirtual.","err");
+  const dup=CARS.find(c=>c.standvirtual&&svId(c.standvirtual)===svId(url));if(dup)return say(msg,`Esta viatura já existe na gestão: ${title(dup)} ${dup.versao||""}.`,"err");
+  btn.disabled=true;say(msg,"A ler o anúncio no Standvirtual…");
+  try{const {data:{session}}=await sb.auth.getSession();
+    const r=await fetch("/api/importar",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+(session?.access_token||"")},body:JSON.stringify({url})});
+    const j=await r.json().catch(()=>({erro:"Resposta inválida do servidor."}));
+    if(!r.ok){btn.disabled=false;console.warn("importar",j);return say(msg,(j.erro||"Não foi possível importar.")+(j.etiquetas?` (dados encontrados: ${j.etiquetas.length})`:""),"err")}
+    const row={};for(const k of CAR_COLS)if(j.car[k]!==undefined&&j.car[k]!==null&&j.car[k]!=="")row[k]=j.car[k];
+    const pub=$("#impPub").checked;row.publicado=pub;row.ordem=Math.max(0,...CARS.map(c=>c.ordem||0))+1;
+    say(msg,"A gravar…");const ins=await sb.from("cars").insert(row).select().single();
+    if(ins.error){btn.disabled=false;return say(msg,"Erro ao gravar: "+ins.error.message,"err")}
+    await loadData();state.mgTab=pub?"venda":"rascunhos";renderAdmin();
+    status(`Importado: ${title(ins.data)} ${ins.data.versao||""} · ${(row.fotos||[]).length} fotos · ${j.campos} campos. ${pub?"Já está no site.":"Está em Escondidas."} Confira os dados abaixo.`);
+    const el=document.querySelector(`[data-id="${ins.data.id}"]`);if(el)el.scrollIntoView({block:"start",behavior:"smooth"});
+  }catch(err){btn.disabled=false;say(msg,"Erro: "+(err.message||err),"err")}}
 function status(t,isBad){const el=$("#saveState");if(el){el.textContent=t;el.classList.toggle("bad",!!isBad)}}
 function carOf(el){const s=el.closest("[data-id]");return s&&CARS.find(c=>c.id==s.dataset.id)}
 function queueSave(id,patch){status("A guardar…");const prev=saveTimers[id];if(prev)clearTimeout(prev.t);const p={...(prev?.patch||{}),...patch};

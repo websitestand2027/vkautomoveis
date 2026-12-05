@@ -1,3 +1,4 @@
+import { importRoute } from "./importar.js";
 // Worker: serve o site (pasta public) e, em /carro/<id>, devolve-o com a pré-visualização (foto, nome, preço) da viatura.
 // Página de partilha de uma viatura: devolve o site com a pré-visualização (foto, nome, preço) dessa viatura.
 const SB_URL = "https://kgirribgjkmzstxknzcl.supabase.co";  // igual ao CFG.SB_URL do index.html
@@ -10,6 +11,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const m = url.pathname.match(/^\/carro\/(\d+)/);
+    if (url.pathname === "/api/importar") return importRoute(request, SB_URL, SB_KEY);
     if (url.pathname === "/" || url.pathname === "/index.html") return homePage(request, env);
     if (!m) return env.ASSETS.fetch(request);
     return carPage(request, env, m[1]);
