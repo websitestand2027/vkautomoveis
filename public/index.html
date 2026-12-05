@@ -512,18 +512,8 @@ function checkPhone(v){let d=(v||"").replace(/[\s.\-()]/g,"").replace(/^(\+|00)3
   if(!/^(9[1236]\d{7}|2\d{8})$/.test(d))return {err:"O telefone tem de ser um número português válido (9 dígitos)."};
   if(new Set(d).size<4||/(\d)\1{5,}/.test(d))return {err:"Esse número não parece verdadeiro. Confirme, por favor."};
   return {ok:`+351 ${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6)}`}}
-const MAIL_OK=["gmail.com","hotmail.com","outlook.com","outlook.pt","live.com","live.com.pt","sapo.pt","icloud.com","me.com","yahoo.com","msn.com","protonmail.com","proton.me","netcabo.pt","clix.pt","iol.pt","mail.pt","gmx.com","aol.com"];
-const MAIL_TYPO={"gmial.com":"gmail.com","gmai.com":"gmail.com","gmal.com":"gmail.com","gmail.co":"gmail.com","gmail.con":"gmail.com","gnail.com":"gmail.com","gmail.pt":"gmail.com","hotmial.com":"hotmail.com","hotmal.com":"hotmail.com","hotmail.co":"hotmail.com","hotmail.con":"hotmail.com","hotmai.com":"hotmail.com","outlok.com":"outlook.com","outlook.co":"outlook.com","sapo.com":"sapo.pt"};
-const MAIL_TEMP=["mailinator.com","10minutemail.com","guerrillamail.com","tempmail.com","temp-mail.org","yopmail.com","trashmail.com","sharklasers.com","maildrop.cc","example.com","exemplo.pt","test.com","teste.com","teste.pt"];
 async function checkEmail(v){const e=(v||"").trim().toLowerCase();
-  if(!/^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$/.test(e))return {err:"Esse email não está bem escrito. Confirme, por favor."};
-  const [local,dom]=e.split("@");
-  if(MAIL_TYPO[dom])return {err:`Quer dizer ${local}@${MAIL_TYPO[dom]}? Corrija o email, por favor.`};
-  if(MAIL_TEMP.includes(dom))return {err:"Use um email seu, sem ser temporário ou de exemplo."};
-  if(MAIL_OK.includes(dom))return {ok:e};
-  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),3000);
-    const r=await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(dom)}&type=MX`,{headers:{accept:"application/dns-json"},signal:ctl.signal});
-    const j=await r.json();if(j.Status===3||!(j.Answer||[]).some(a=>a.type===15))return {err:`O domínio “${dom}” não recebe emails. Confirme o email, por favor.`}}catch(_){}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return {err:"Esse email não está bem escrito. Confirme, por favor."};
   return {ok:e}}
 function say(el,t,kind){el.textContent=t;el.className="msg"+(kind?" "+kind:"")}
 function bad(inp,msgEl,t){say(msgEl,t,"err");if(inp){inp.classList.add("bad");inp.focus()}return false}
@@ -542,7 +532,7 @@ async function readContact(form,msg,needEmail){const g=n=>form.elements[n];
   if(needEmail==="all"&&!telefone)return bad(g("telefone"),msg,"Falta o telemóvel."),null;
   if(needEmail&&!email)return bad(g("email"),msg,"Falta o email: é para lá que enviamos o aviso."),null;
   if(telefone){const p=checkPhone(telefone);if(p.err)return bad(g("telefone"),msg,p.err),null;telefone=p.ok}
-  if(email){say(msg,"A verificar…");const m=await checkEmail(email);if(m.err)return bad(g("email"),msg,m.err),null;email=m.ok}
+  if(email){const m=await checkEmail(email);if(m.err)return bad(g("email"),msg,m.err),null;email=m.ok}
   return {nome,telefone,email}}
 
 /* ---------- pedido de informação / test drive ---------- */
