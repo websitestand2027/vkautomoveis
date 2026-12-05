@@ -641,7 +641,7 @@ function renderRetoma(carId){hero(false);RET_PH=[];
     ${contactFields("all")}
     <p class="small" style="margin:0">Todos os campos são obrigatórios.</p>
     <button class="btn acc" type="submit">Pedir avaliação</button><p class="msg" id="rMsg" aria-live="polite"></p>
-    <p class="small">A avaliação final é feita com a viatura presente. Usamos estes dados só para lhe responder. <a href="#privacidade">Privacidade</a></p>
+    <p class="small">A avaliação final é feita com a viatura presente. Usamos estes dados apenas para lhe dar uma simulação. <a href="#privacidade">Privacidade</a></p>
   </form></div>`;
   const drawPh=()=>{$("#retPhs").innerHTML=RET_PH.map((p,i)=>`<div class="t"><img src="${p.url}" alt=""><button type="button" data-ret-del="${i}" aria-label="Tirar foto">×</button></div>`).join("")};
   $("#retFile").onchange=async e=>{for(const f of [...e.target.files]){if(RET_PH.length>=6)break;const blob=await shrink(f,1280,.8);if(blob)RET_PH.push({blob,url:URL.createObjectURL(blob)})}e.target.value="";drawPh()};
