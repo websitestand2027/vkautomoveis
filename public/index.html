@@ -33,7 +33,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,h4{font-family:var(--f-display);line-height:1.15;margin:0;text-wrap:balance}
 a{color:#1d4ed8}
 img{max-width:100%;display:block}
@@ -77,14 +77,6 @@ nav.menu a[aria-current="page"]{color:#fff;background:var(--dark2)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
 .strap{display:inline-flex;gap:14px;background:var(--accent);color:#fff;font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:14px;padding:6px 14px;border-radius:6px;margin-bottom:14px}
 .perks .rate{background:#fff;color:#111;font-size:13.5px;font-weight:700;padding:5px 11px;border-radius:99px;text-decoration:none}
-.reviews{margin-top:26px}
-.reviews .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.reviews .head h2{font-size:22px}
-.rv{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.rv figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:8px}
-.rv .st{color:#f5a623;letter-spacing:2px}
-.rv blockquote{margin:0;font-size:15px}
-.rv figcaption{font-size:13.5px;color:var(--muted);margin-top:auto}
 .hero h1{font-size:clamp(28px,4.6vw,46px);font-weight:800;letter-spacing:-.01em}
 .hero h1 em{font-style:normal;background:linear-gradient(180deg,#fff 10%,#9aa1ab 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--on-dark-muted);margin:.5em 0 0;max-width:60ch}
@@ -294,9 +286,39 @@ footer a{color:var(--on-dark-muted)}
 .mg-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 @media (max-width:560px){.mg label.f input,.mg label.f select,.mg label.f textarea,.login input{font-size:16px}.mg .fields{grid-template-columns:1fr 1fr}}
 @media (max-width:620px){.box{padding:16px}.side h1{font-size:24px}}
-@media (max-width:620px){.rv{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:6px;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.rv::-webkit-scrollbar{display:none}.rv figure{flex:0 0 84%;scroll-snap-align:center;margin:0}}
 @media (max-width:620px){nav.menu{display:flex;justify-content:space-between;overflow-x:auto;scrollbar-width:none}nav.menu::-webkit-scrollbar{display:none}nav.menu a{white-space:nowrap;flex:0 0 auto}}
 @media (max-width:400px){nav.menu a{padding:8px 6px;font-size:13.5px}}
+/* Avaliações */
+.reviews{margin:34px calc(50% - 50vw) 0;padding:46px 0 40px;background:radial-gradient(1200px 400px at 15% 0%,#2a2e35 0%,transparent 60%),linear-gradient(180deg,#121418,#0b0c0f);color:#fff;position:relative;overflow:hidden}
+.reviews::before{content:"“";position:absolute;right:4%;top:-60px;font:700 340px/1 Georgia,serif;color:rgba(255,255,255,.04);pointer-events:none}
+.reviews .in{max-width:1180px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:34px;align-items:center}
+.rv-sum .kick{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--silver);font-weight:700}
+.rv-sum h2{font-family:var(--f-display);font-size:30px;line-height:1.15;margin:8px 0 14px;color:#fff}
+.rv-sum h2 em{font-style:normal;background:linear-gradient(90deg,#fff,#aab1bc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rv-score{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.rv-score .g{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.rv-score .st{color:#fbbc04;font-size:20px;letter-spacing:3px;line-height:1}
+.rv-score small{display:block;color:#aab1bc;font-size:13px;margin-top:4px}
+.rv-sum .gbtn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+.rv-sum .gbtn:hover{background:rgba(255,255,255,.08)}
+.rv-nav{display:flex;gap:8px;margin-top:18px}
+.rv-nav button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font-size:20px;cursor:pointer}
+.rv-nav button:hover{background:#fff;color:#111}
+.rv{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:6px 2px 14px;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.rv::-webkit-scrollbar{display:none}
+.rv figure{flex:0 0 340px;scroll-snap-align:start;margin:0;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:12px;backdrop-filter:blur(4px)}
+.rv .rv-top{display:flex;justify-content:space-between;align-items:center}
+.rv .st{color:#fbbc04;letter-spacing:2px;font-size:16px}
+.rv .q{font:700 46px/0.6 Georgia,serif;color:rgba(255,255,255,.25);height:18px}
+.rv blockquote{margin:0;font-size:15.5px;line-height:1.6;color:#e7e9ed;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.rv figure.open blockquote{-webkit-line-clamp:unset}
+.rv .more{background:none;border:0;padding:0;color:#aab1bc;font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer;align-self:flex-start}
+.rv figcaption{display:flex;align-items:center;gap:11px;margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.rv .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.rv figcaption b{display:block;font-size:14.5px}
+.rv figcaption small{color:#aab1bc;font-size:12.5px}
+@media (max-width:900px){.reviews .in{grid-template-columns:1fr;gap:18px}.rv-sum h2{font-size:25px}.rv-nav{display:none}}
+@media (max-width:620px){.reviews{padding:34px 0 28px}.reviews .in{padding:0 16px}.rv{margin-right:-16px;mask-image:none}.rv figure{flex:0 0 84%}}
 </style>
 </head>
 <body>
@@ -348,7 +370,9 @@ const CFG={
     {nome:"Catarina A.", texto:"A minha experiência de compra foi excelente do início ao fim. Todo o processo decorreu de forma simples, rápida e transparente. Recomendo este stand a 100% a quem procura um serviço de qualidade e profissionalismo."},
     {nome:"Pedro A.", texto:"Excelente experiência! Foram sempre muito atenciosos, prestáveis e rápidos a tratar de tudo, transmitindo confiança e tranquilidade do início ao fim. Sem dúvida, recomendo o stand."},
     {nome:"Rita B.", texto:"Comprei o meu Peugeot 2008 na VKautomóveis e a experiência não podia ter sido melhor. Explicou-me tudo com clareza, respondeu a todas as minhas dúvidas e soube guiar-me com confiança na escolha certa. Recomendo vivamente."},
-    {nome:"Pedro L.", texto:"Excelente experiência na compra do meu carro. Atendimento impecável, processo rápido e transparente. O carro correspondeu totalmente às expectativas. Recomendo!"}
+    {nome:"Pedro L.", texto:"Excelente experiência na compra do meu carro. Atendimento impecável, processo rápido e transparente. O carro correspondeu totalmente às expectativas. Recomendo!"},
+    {nome:"Diogo O.", texto:"Excelente experiência. O carro estava exatamente como anunciado, todo o processo foi simples e transparente. Recomendo."},
+    {nome:"Rui M.", texto:"Ótimo atendimento, Sr. Viktor é muito transparente e a viatura era como o anunciado. Recomendo."}
   ],
   HOURS:[["Segunda-feira","08:30–18:30"],["Terça-feira","08:30–18:30"],["Quarta-feira","08:30–18:30"],["Quinta-feira","08:30–18:30"],["Sexta-feira","08:30–18:30"],["Sábado","08:30–17:00"],["Domingo","Encerrado"]]
 };
@@ -466,9 +490,21 @@ function renderList(){
   $("#showSold").onchange=e=>{state.showSold=e.target.checked;renderList()};
 }
 
+const AV_COLORS=["#c8102e","#3b4252","#6b7280","#1f6feb","#0f766e","#7c3aed","#b45309","#374151"];
 function reviewsHtml(){if(!CFG.REVIEWS.length)return "";
-  return `<section class="reviews" id="avaliacoes"><div class="head"><h2>O que dizem os nossos clientes</h2>${CFG.RATING?`<a href="${CFG.MAPS}" target="_blank" rel="noopener"><b>★ ${String(CFG.RATING).replace(".",",")}</b> no Google${CFG.RATING_N?` · ${CFG.RATING_N} avaliações`:""} ↗</a>`:""}</div>
-  <div class="rv">${CFG.REVIEWS.map(r=>`<figure><div class="st" aria-label="5 estrelas">★★★★★</div><blockquote>“${esc(r.texto)}”</blockquote><figcaption>${esc(r.nome)}${r.quando?` · ${esc(r.quando)}`:""} · Google</figcaption></figure>`).join("")}</div></section>`}
+  const n=CFG.RATING_N||CFG.REVIEWS.length;
+  return `<section class="reviews" id="avaliacoes"><div class="in">
+  <div class="rv-sum"><div class="kick">Avaliações Google</div>
+    <h2>A confiança de quem <em>já comprou</em> connosco</h2>
+    <div class="rv-score"><span class="g"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg></span><div><div class="st">★★★★★</div><small>${CFG.RATING?`${String(CFG.RATING).replace(".",",")} de 5${CFG.RATING_N?` · ${CFG.RATING_N} avaliações`:""}`:"Clientes satisfeitos, 5 estrelas"}</small></div></div>
+    <a class="gbtn" href="${CFG.MAPS}" target="_blank" rel="noopener">Ver todas no Google ↗</a>
+    <div class="rv-nav"><button type="button" data-rv="-1" aria-label="Anteriores">‹</button><button type="button" data-rv="1" aria-label="Seguintes">›</button></div></div>
+  <div class="rv" id="rvTrack">${CFG.REVIEWS.map((r,i)=>`<figure><div class="rv-top"><span class="st" aria-label="5 estrelas">★★★★★</span><span class="q">“</span></div>
+    <blockquote>${esc(r.texto)}</blockquote>${r.texto.length>230?`<button type="button" class="more" data-rv-more>Ler mais</button>`:""}
+    <figcaption><span class="av" style="background:${AV_COLORS[i%AV_COLORS.length]}">${esc(r.nome.trim()[0])}</span><span><b>${esc(r.nome)}</b><small>Avaliação no Google</small></span></figcaption></figure>`).join("")}</div>
+  </div></section>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rv]");if(b){const t=$("#rvTrack");if(t)t.scrollBy({left:(+b.dataset.rv)*(t.firstElementChild.offsetWidth+16),behavior:"smooth"});return}
+  const m=e.target.closest("[data-rv-more]");if(m){const f=m.closest("figure");f.classList.toggle("open");m.textContent=f.classList.contains("open")?"Ler menos":"Ler mais"}});
 /* ---------- página do carro ---------- */
 function gallery(c){const P=c.fotos||[];if(!P.length)return `<div class="gal-main"><div class="gal-track"></div></div>`;
   return `<div class="gal"><div class="gal-main"><div class="gal-track" id="galT">${P.map((u,i)=>`<img src="${esc(u)}" alt="${esc(title(c))}, foto ${i+1}" ${i?'loading="lazy"':""}>`).join("")}</div>
