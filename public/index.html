@@ -12,6 +12,9 @@
 <meta property="og:description" content="Automóveis usados com garantia, financiamento e retoma. A vender automóveis desde 2007.">
 <meta property="og:url" content="/">
 <meta property="og:image" content="/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VK Automóveis, Maia: o seu próximo carro está na Maia">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="/og.jpg">
 <meta name="theme-color" content="#0f1115">
@@ -333,6 +336,49 @@ footer a{color:var(--on-dark-muted)}
 .lb-nav.prev{left:16px}.lb-nav.next{right:16px}
 .lb-count{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px;font-weight:600;background:rgba(255,255,255,.12);padding:4px 12px;border-radius:99px}
 @media (max-width:620px){.lb-nav{display:none}.lb-slide{padding:60px 0 50px}.lb-slide img{border-radius:0}}
+footer .legal{display:block;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);font-size:12.5px;line-height:1.55;opacity:.85}
+footer .legal p{margin:8px 0 0;max-width:900px}
+footer .legal .lr{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,.3);border-radius:8px;font-weight:600;text-decoration:none;font-size:13px}
+/* Comparar */
+.cmp-btn{position:absolute;top:10px;right:10px;z-index:2;border:0;border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
+.cmp-btn:hover{background:#fff}
+.cmp-btn.on{background:var(--ink);color:#fff}
+.cmp-page.on{border-color:var(--ink);background:#f3f4f6}
+.cmpbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:min(760px,calc(100% - 24px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.18)}
+.cmpbar[hidden]{display:none}
+.cmp-in{display:flex;align-items:center;gap:14px;padding:10px 12px}
+.cmp-th{display:flex;gap:6px;flex:none}
+.cmp-th .t{position:relative;width:54px;height:40px;border-radius:8px;background:#e5e7eb;overflow:visible;display:grid;place-items:center}
+.cmp-th .t img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.cmp-th .t button{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:13px;line-height:1;cursor:pointer}
+.cmp-th .add{border:1.5px dashed #b8bec8;background:transparent;color:#8a919c;font-weight:700}
+.cmp-msg{flex:1;font-size:14px;font-weight:600;min-width:0}
+.cmp-msg.warn{color:var(--red)}
+.cmp-act{display:flex;align-items:center;gap:10px;flex:none}
+.cmp-act .btn{padding:9px 16px}
+body.has-cmp .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+@media (max-width:620px){.cmp-in{gap:8px;padding:8px 10px}.cmp-th{gap:5px}.cmp-th .t{width:40px;height:30px}.cmp-th .t img{border-radius:6px}.cmp-msg{font-size:12.5px;line-height:1.3}.cmp-msg.multi{display:none}.cmp-act{gap:8px;margin-left:auto}.cmp-act .btn{padding:8px 12px;font-size:14px}
+  body.has-cmp .fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:900px){body[data-route="carro"] .cmpbar{bottom:calc(80px + env(safe-area-inset-bottom,0px))}}
+.page.wide{max-width:none}
+.cmp-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:10px}
+.cmp-t{border-collapse:collapse;width:100%;table-layout:fixed;min-width:calc(140px + var(--n) * 220px);font-size:14.5px}
+.cmp-t th,.cmp-t td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp-t tbody th{color:var(--muted);font-weight:600;width:140px;position:sticky;left:0;background:var(--card);z-index:1}
+.cmp-t thead th{vertical-align:bottom;padding-top:16px}
+.cmp-t thead th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.cmp-car{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:inherit}
+.cmp-car .ph{position:relative;display:block;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#dfe3e8;margin-bottom:6px}
+.cmp-car .ph img{width:100%;height:100%;object-fit:cover}
+.cmp-car .ph em{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+.cmp-car b{font-size:16px}.cmp-car .v{color:var(--muted);font-size:13px;font-weight:400}
+.cmp-t td.best{color:#15803d;font-weight:700;background:#f0fdf4}
+.cmp-t tr.acts td{display:table-cell}.cmp-t tr.acts .btn{display:block;width:100%;margin-bottom:6px;text-align:center}
+.cmp-t tr:last-child td,.cmp-t tr:last-child th{border-bottom:0}
+@media (max-width:620px){.cmp-t{min-width:calc(100px + var(--n) * 170px);font-size:13.5px}.cmp-t tbody th{width:100px}.cmp-t th,.cmp-t td{padding:9px 10px}}
+.cmp-t thead th:first-child{width:140px}
+body.has-cmp #main{padding-bottom:96px}
+@media (max-width:620px){.cmp-t thead th:first-child{width:100px}body.has-cmp #main{padding-bottom:90px}}
 </style>
 </head>
 <body>
@@ -354,10 +400,13 @@ footer a{color:var(--on-dark-muted)}
     <span><b style="color:#fff">VK Automóveis</b> · <span id="footAddr"></span><br><span id="footTel"></span></span>
     <span><a href="#sobre">Contactos e horário</a> · <a href="#privacidade">Privacidade</a> · <a id="footFb" href="#" target="_blank" rel="noopener">Facebook</a></span>
   </div>
+  <div class="wrap legal"><a class="lr" href="https://www.livroreclamacoes.pt/Inicio/" target="_blank" rel="noopener">📕 Livro de Reclamações Eletrónico</a>
+    <p>Resolução alternativa de litígios: em caso de litígio de consumo, o consumidor pode recorrer ao Centro de Arbitragem do Setor Automóvel (CASA), <a href="https://www.arbitragemauto.pt" target="_blank" rel="noopener">www.arbitragemauto.pt</a>. Mais informação no Portal do Consumidor, <a href="https://www.consumidor.gov.pt" target="_blank" rel="noopener">www.consumidor.gov.pt</a>.</p></div>
   <div class="wrap" style="display:block;text-align:center;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;opacity:.8">Website TESTE criado por Rui Correia, NIF 232786992</div>
 </footer>
 <a class="fab" id="fabWa" href="#" target="_blank" rel="noopener" aria-label="Falar por WhatsApp"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7a.6.6 0 0 0 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8 1 3.9.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.6-.4z"/></svg></a>
 <div id="layer"></div>
+<div id="cmpBar" class="cmpbar" hidden></div>
 
 <script src="/supabase.js"></script>
 <script>
@@ -465,7 +514,7 @@ function counted(k,base,cur){const n={};visibleCars().filter(c=>state.showSold||
 const uniq=k=>[...new Set(visibleCars().map(c=>c[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"pt"));
 function card(c){const n=(c.fotos||[]).length;
   return `<a class="car ${c.estado==="vendido"?"is-sold":""}" href="#carro/${c.id}">
-    <div class="pic">${firstPhoto(c)?`<img src="${esc(firstPhoto(c))}" alt="${esc(title(c))}" loading="lazy">`:""}${badges(c)}${n>1?`<span class="n">📷 ${n}</span>`:""}</div>
+    <div class="pic">${firstPhoto(c)?`<img src="${esc(firstPhoto(c))}" alt="${esc(title(c))}" loading="lazy">`:""}${badges(c)}${n>1?`<span class="n">📷 ${n}</span>`:""}${cmpBtn(c)}</div>
     <div class="body"><div><h3>${esc(title(c))}</h3><div class="ver">${esc(c.versao)}</div></div>
       <div class="specs">${[dateTxt(c),c.km!=null?num(c.km)+" km":"",c.combustivel,c.caixa,c.potencia?c.potencia+" cv":""].filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join("")}</div>
       <div class="foot">${priceHtml(c)}<div class="opts">${c.estado!=="vendido"&&c.garantia?"Com garantia":""}${c.estado!=="vendido"&&c.financiamento?"<br>Financiamento":""}</div></div></div></a>`}
@@ -520,6 +569,50 @@ function reviewsHtml(){if(!CFG.REVIEWS.length)return "";
   </div></section>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rv]");if(b){const t=$("#rvTrack");if(t)t.scrollBy({left:(+b.dataset.rv)*(t.firstElementChild.offsetWidth+16),behavior:"smooth"});return}
   const m=e.target.closest("[data-rv-more]");if(m){const f=m.closest("figure");f.classList.toggle("open");m.textContent=f.classList.contains("open")?"Ler menos":"Ler mais"}});
+/* ---------- Comparar viaturas (até 3) ---------- */
+let CMP=(()=>{try{return JSON.parse(localStorage.getItem("vk_cmp")||"[]").filter(Number.isFinite)}catch(_){return []}})();
+const CMP_MAX=3;
+function cmpSave(){try{localStorage.setItem("vk_cmp",JSON.stringify(CMP))}catch(_){}}
+function cmpCars(){return CMP.map(id=>CARS.find(c=>c.id===id&&c.publicado)).filter(Boolean)}
+function cmpBtn(c){const on=CMP.includes(c.id);return `<button type="button" class="cmp-btn ${on?"on":""}" data-cmp="${c.id}" aria-pressed="${on}">${on?"✓ A comparar":"⇄ Comparar"}</button>`}
+function cmpToggle(id){
+  if(CMP.includes(id))CMP=CMP.filter(x=>x!==id);
+  else{if(CMP.length>=CMP_MAX){cmpBar(`Pode comparar até ${CMP_MAX} viaturas. Retire uma para juntar outra.`);return}CMP.push(id)}
+  cmpSave();cmpRefresh()}
+function cmpRefresh(){
+  document.querySelectorAll(".cmp-btn[data-cmp]").forEach(b=>{const on=CMP.includes(+b.dataset.cmp);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ A comparar":"⇄ Comparar"});
+  document.querySelectorAll(".cmp-page[data-cmp]").forEach(b=>{const on=CMP.includes(+b.dataset.cmp);b.classList.toggle("on",on);b.textContent=on?"✓ Na comparação · remover":"⇄ Comparar com outra viatura"});
+  if(state.route==="comparar")renderCompare();
+  cmpBar()}
+function cmpBar(warn){const el=$("#cmpBar");if(!el)return;const L=cmpCars();
+  if(!L.length||state.admin||state.route==="comparar"){el.hidden=true;document.body.classList.remove("has-cmp");return}
+  el.hidden=false;document.body.classList.add("has-cmp");
+  const msg=warn||(L.length===1?"Escolha outra viatura para comparar (até 3).":`${L.length} viaturas escolhidas${L.length<CMP_MAX?" · pode juntar mais uma":""}.`);
+  el.innerHTML=`<div class="cmp-in"><div class="cmp-th">${L.map(c=>`<span class="t">${firstPhoto(c)?`<img src="${esc(firstPhoto(c))}" alt="">`:""}<button type="button" data-cmp="${c.id}" aria-label="Retirar ${esc(title(c))}">×</button></span>`).join("")}${L.length<CMP_MAX?`<span class="t add" aria-hidden="true">+</span>`:""}</div>
+    <div class="cmp-msg ${warn?"warn":L.length>1?"multi":""}">${esc(msg)}</div>
+    <div class="cmp-act">${L.length>=2?`<a class="btn acc" href="#comparar">Comparar (${L.length})</a>`:(state.route!=="carros"?`<a class="btn ghost" href="#carros">Ver viaturas</a>`:"")}<button type="button" class="link" data-cmp-clear>Limpar</button></div></div>`}
+function renderCompare(){hero(false);const L=cmpCars();document.title=`Comparar viaturas · ${CFG.NAME}`;
+  if(L.length<2){$("#main").innerHTML=`<div class="page"><h1>Comparar viaturas</h1><div class="empty">${L.length?"Escolha mais uma viatura para comparar.":"Ainda não escolheu viaturas para comparar."}<br>Carregue em “⇄ Comparar” nas viaturas que lhe interessam (até 3).<br><a class="btn acc" href="#carros">Ver viaturas</a></div></div>`;return}
+  const num0=v=>v==null||v===""?null:+v;
+  const best=(get,mode)=>{const vals=L.map(get).filter(v=>v!=null&&!isNaN(v));if(vals.length<2)return null;const b=mode==="min"?Math.min(...vals):Math.max(...vals);return vals.filter(v=>v===b).length===vals.length?null:b};
+  const ROWS=[
+    ["Preço",c=>c.estado==="vendido"?"Vendido":c.preco?eur(c.preco):"Sob consulta",c=>c.estado==="vendido"?null:num0(c.preco),"min"],
+    ["Registo",c=>dateTxt(c),c=>c.matricula_ano?(+c.matricula_ano)*12+(+c.matricula_mes||0):null,"max"],
+    ["Quilómetros",c=>c.km!=null?num(c.km)+" km":"",c=>num0(c.km),"min"],
+    ["Combustível",c=>c.combustivel],["Potência",c=>c.potencia?c.potencia+" cv":"",c=>num0(c.potencia),"max"],
+    ["Cilindrada",c=>c.cilindrada?num(c.cilindrada)+" cm³":""],["Caixa",c=>c.caixa?(c.caixa+(c.velocidades>1?`, ${c.velocidades} vel.`:"")):""],["Tração",c=>c.tracao],
+    ["Bateria",c=>c.bateria_kwh?num(c.bateria_kwh)+" kWh":"",c=>num0(c.bateria_kwh),"max"],["Autonomia",c=>c.autonomia_km?c.autonomia_km+" km":"",c=>num0(c.autonomia_km),"max"],
+    ["Consumo",c=>c.consumo],["CO₂",c=>c.co2?c.co2+" g/km":"",c=>num0(c.co2),"min"],["Segmento",c=>c.segmento],["Cor",c=>c.cor?c.cor+(c.metalizado?" metalizado":""):""],
+    ["Portas",c=>c.portas],["Lugares",c=>c.lugares],["Origem",c=>c.origem],
+    ...OPT_LABELS.map(([k,l])=>[l,c=>c[k]?"✓ Sim":"—"]),
+    ["Equipamento",c=>(c.equipamento||[]).length?`${c.equipamento.length} itens`:""]
+  ].filter(([,get])=>L.some(c=>{const v=get(c);return v!==""&&v!=null&&v!=="—"}));
+  $("#main").innerHTML=`<div class="page wide"><a class="back" href="#carros">← Todas as viaturas</a><h1>Comparar viaturas</h1>
+  <p class="small">A verde: o melhor valor em cada linha.</p>
+  <div class="cmp-wrap"><table class="cmp-t" style="--n:${L.length}"><thead><tr><th></th>${L.map(c=>`<th><a class="cmp-car" href="#carro/${c.id}"><span class="ph">${firstPhoto(c)?`<img src="${esc(firstPhoto(c))}" alt="">`:""}${c.estado!=="disponivel"&&c.estado?`<em>${c.estado==="vendido"?"Vendido":"Reservado"}</em>`:""}</span><b>${esc(title(c))}</b><span class="v">${esc(c.versao||"")}</span></a><button type="button" class="link" data-cmp="${c.id}">Retirar</button></th>`).join("")}</tr></thead>
+  <tbody>${ROWS.map(([l,get,val,mode])=>{const b=val?best(val,mode):null;return `<tr><th scope="row">${esc(l)}</th>${L.map(c=>{const v=get(c);const isB=b!=null&&val(c)===b;return `<td class="${isB?"best":""}">${esc(v===""||v==null?"—":v)}</td>`}).join("")}</tr>`}).join("")}
+  <tr class="acts"><th></th>${L.map(c=>`<td>${c.estado==="vendido"?"":`<button class="btn dark" data-lead="info" data-lead-car="${c.id}">Pedir informações</button>`}<a class="btn ghost" href="#carro/${c.id}">Ver viatura</a></td>`).join("")}</tr></tbody></table></div>
+  ${L.length<CMP_MAX?`<p class="small" style="margin-top:12px">Pode juntar mais uma viatura: <a href="#carros">escolher outra</a>.</p>`:""}</div>`}
 /* ---------- página do carro ---------- */
 function gallery(c){const P=c.fotos||[];if(!P.length)return `<div class="gal-main"><div class="gal-track"></div></div>`;
   return `<div class="gal"><div class="gal-main"><div class="gal-track" id="galT">${P.map((u,i)=>`<img src="${esc(u)}" alt="${esc(title(c))}, foto ${i+1}" ${i?'loading="lazy"':""}>`).join("")}</div>
@@ -579,6 +672,7 @@ function renderCar(id){
         <button class="btn dark full" data-lead="info" data-lead-car="${c.id}">Pedir informações</button>
         <button class="btn ghost" data-lead="test_drive" data-lead-car="${c.id}">Marcar test drive</button>
         <a class="btn ghost" href="#retoma/${c.id}">Avaliar retoma</a>`}
+        <button type="button" class="btn ghost full cmp-page ${CMP.includes(c.id)?"on":""}" data-cmp="${c.id}">${CMP.includes(c.id)?"✓ Na comparação · remover":"⇄ Comparar com outra viatura"}</button>
         <button class="link full" data-share="${c.id}" style="justify-self:center">🔗 Partilhar esta viatura</button></div>
       ${sold?"":`<div class="mbar"><a class="btn acc" href="${telHref}" data-car="${c.id}">Ligar</a><a class="btn wa" href="${waHref(wa)}" target="_blank" rel="noopener" data-car="${c.id}">WhatsApp</a><button class="btn dark" data-lead="info" data-lead-car="${c.id}">Pedir info</button></div>`}
     </div>
@@ -958,9 +1052,10 @@ function route(){
   const [r,arg]=h.split("/");$("#layer").innerHTML="";document.title=`${CFG.NAME} · Maia`;
   state.admin=r==="gestao";$("#fabWa").hidden=state.admin;document.body.dataset.route=r;
   if(state.admin){state.route="gestao";setMenu();$("#main").innerHTML=`<div class="empty">A abrir…</div>`;hero(false);if(sb)checkAdmin().then(renderAdmin);else renderAdmin();return}
-  state.route=["carros","carro","procuro","retoma","sobre","privacidade"].includes(r)?r:"carros";setMenu();
-  ({carros:renderList,carro:()=>renderCar(arg),procuro:renderProcuro,retoma:()=>renderRetoma(arg),sobre:renderSobre,privacidade:renderPriv})[state.route]();
+  state.route=["carros","carro","procuro","retoma","sobre","privacidade","comparar"].includes(r)?r:"carros";setMenu();
+  ({carros:renderList,comparar:renderCompare,carro:()=>renderCar(arg),procuro:renderProcuro,retoma:()=>renderRetoma(arg),sobre:renderSobre,privacidade:renderPriv})[state.route]();
   if(state.route!=="carros"&&state.route!=="carro")window.scrollTo(0,0);
+  cmpBar();
 }
 document.addEventListener("click",e=>{
   const lbo=e.target.closest("[data-lb-open]")||e.target.closest("#galT img");if(lbo){openLightbox(galIdx());return}
@@ -968,6 +1063,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-lb-close]")||e.target.matches(".lb-track")||e.target.matches(".lb-slide")){closeLightbox();return}
   const g=e.target.closest("[data-gal]");if(g){galGo(+g.dataset.gal);return}
   const gs=e.target.closest("[data-gal-step]");if(gs){galGo(galIdx()+ +gs.dataset.galStep);return}
+  const cb=e.target.closest("[data-cmp]");if(cb){e.preventDefault();e.stopPropagation();cmpToggle(+cb.dataset.cmp);return}
+  if(e.target.closest("[data-cmp-clear]")){CMP=[];cmpSave();cmpRefresh();return}
   const sh=e.target.closest("[data-share]");if(sh){shareCar(sh);return}
   const ld=e.target.closest("[data-lead]");if(ld&&!state.admin){openLead(ld.dataset.lead,ld.dataset.leadCar);return}
   if(e.target.closest("[data-close]")){$("#layer").innerHTML=""}});
