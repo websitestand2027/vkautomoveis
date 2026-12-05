@@ -146,7 +146,14 @@ main{padding:24px 0 80px;min-height:60vh}
 /* página do carro */
 .back{display:inline-flex;gap:6px;align-items:center;margin-bottom:12px;font-weight:600;text-decoration:none;color:var(--muted)}
 .detail{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:24px;align-items:start}
-@media (max-width:900px){.detail{grid-template-columns:1fr}}
+@media (max-width:900px){.detail{grid-template-columns:1fr;gap:16px}.detail>div:first-child{display:contents}.detail>*,.detail>div:first-child>*{order:3}.detail>div:first-child>.gal,.detail>div:first-child>.gal-main{order:1}.detail .side{order:2}}
+.mbar{display:none}
+@media (max-width:900px){
+  body[data-route="carro"] .mbar{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:35;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+  body[data-route="carro"] .mbar .btn{padding:11px 6px;font-size:15px;min-width:0}
+  body[data-route="carro"]{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  body[data-route="carro"] .fab{display:none}}
+@media (max-width:620px){.fab{width:50px;height:50px}.fab svg{width:26px;height:26px}.back{display:inline-block;margin:4px 0 2px}}
 .gal{display:flex;flex-direction:column;gap:8px}
 .gal-main{position:relative;border-radius:var(--radius);overflow:hidden;background:#dfe3e8}
 .gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:4/3;scrollbar-width:none}
@@ -286,6 +293,10 @@ footer a{color:var(--on-dark-muted)}
 .tog.badges2 button[aria-pressed="true"]{border-color:var(--red);background:var(--red-soft);color:var(--red)}
 .mg-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 @media (max-width:560px){.mg label.f input,.mg label.f select,.mg label.f textarea,.login input{font-size:16px}.mg .fields{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.box{padding:16px}.side h1{font-size:24px}}
+@media (max-width:620px){.rv{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:6px;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.rv::-webkit-scrollbar{display:none}.rv figure{flex:0 0 84%;scroll-snap-align:center;margin:0}}
+@media (max-width:620px){nav.menu{display:flex;justify-content:space-between;overflow-x:auto;scrollbar-width:none}nav.menu::-webkit-scrollbar{display:none}nav.menu a{white-space:nowrap;flex:0 0 auto}}
+@media (max-width:400px){nav.menu a{padding:8px 6px;font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -331,7 +342,14 @@ const CFG={
   SINCE:2007,
   // Avaliações do Google: nota, nº de avaliações e algumas de 5 estrelas (copiar do Google Maps).
   RATING:null, RATING_N:null,
-  REVIEWS:[ /* {nome:"Nome A.", texto:"…", quando:"há 2 meses"} */ ],
+  REVIEWS:[
+    {nome:"Ricardo C.", texto:"Vim desde o Algarve de propósito para comprar o meu Peugeot e não podia estar mais satisfeito com a experiência! Desde o primeiro contacto, o atendimento foi excelente, sempre com simpatia, profissionalismo e disponibilidade para esclarecer todas as dúvidas."},
+    {nome:"Beatriz M.", texto:"Excelente atendimento! O Sr. Vítor e o filho foram muito simpáticos, prestáveis e profissionais. Foram buscar-me ao aeroporto e o carro foi entregue impecável e como novo. Recomendo sem dúvida!"},
+    {nome:"Catarina A.", texto:"A minha experiência de compra foi excelente do início ao fim. Todo o processo decorreu de forma simples, rápida e transparente. Recomendo este stand a 100% a quem procura um serviço de qualidade e profissionalismo."},
+    {nome:"Pedro A.", texto:"Excelente experiência! Foram sempre muito atenciosos, prestáveis e rápidos a tratar de tudo, transmitindo confiança e tranquilidade do início ao fim. Sem dúvida, recomendo o stand."},
+    {nome:"Rita B.", texto:"Comprei o meu Peugeot 2008 na VKautomóveis e a experiência não podia ter sido melhor. Explicou-me tudo com clareza, respondeu a todas as minhas dúvidas e soube guiar-me com confiança na escolha certa. Recomendo vivamente."},
+    {nome:"Pedro L.", texto:"Excelente experiência na compra do meu carro. Atendimento impecável, processo rápido e transparente. O carro correspondeu totalmente às expectativas. Recomendo!"}
+  ],
   HOURS:[["Segunda-feira","08:30–18:30"],["Terça-feira","08:30–18:30"],["Quarta-feira","08:30–18:30"],["Quinta-feira","08:30–18:30"],["Sexta-feira","08:30–18:30"],["Sábado","08:30–17:00"],["Domingo","Encerrado"]]
 };
 /* ================================================ */
@@ -497,6 +515,7 @@ function renderCar(id){
         <button class="btn ghost" data-lead="test_drive" data-lead-car="${c.id}">Marcar test drive</button>
         <a class="btn ghost" href="#retoma/${c.id}">Avaliar retoma</a>`}
         <button class="link full" data-share="${c.id}" style="justify-self:center">🔗 Partilhar esta viatura</button></div>
+      ${sold?"":`<div class="mbar"><a class="btn acc" href="${telHref}" data-car="${c.id}">Ligar</a><a class="btn wa" href="${waHref(wa)}" target="_blank" rel="noopener" data-car="${c.id}">WhatsApp</a><button class="btn dark" data-lead="info" data-lead-car="${c.id}">Pedir info</button></div>`}
     </div>
     <div class="box small">📞 <a href="${telHref}">${telTxt}</a> · <a href="${tel2Href}">${tel2Txt}</a><br>✉ <a href="${mailHref(`${title(c)} ${c.versao}`)}">${esc(CFG.EMAIL)}</a><br>📍 ${esc(CFG.ADDRESS)}<br>Seg. a sex. 08:30–18:30 · Sáb. 08:30–17:00</div></aside>
   </div>`;
@@ -872,7 +891,7 @@ function route(){
   let h=(location.hash||"#carros").slice(1);const pm=location.pathname.match(/^\/carro\/(\d+)/);
   if(pm&&!location.hash){history.replaceState(null,"","/#carro/"+pm[1]);h="carro/"+pm[1]}
   const [r,arg]=h.split("/");$("#layer").innerHTML="";document.title=`${CFG.NAME} · Maia`;
-  state.admin=r==="gestao";$("#fabWa").hidden=state.admin;
+  state.admin=r==="gestao";$("#fabWa").hidden=state.admin;document.body.dataset.route=r;
   if(state.admin){state.route="gestao";setMenu();$("#main").innerHTML=`<div class="empty">A abrir…</div>`;hero(false);if(sb)checkAdmin().then(renderAdmin);else renderAdmin();return}
   state.route=["carros","carro","procuro","retoma","sobre","privacidade"].includes(r)?r:"carros";setMenu();
   ({carros:renderList,carro:()=>renderCar(arg),procuro:renderProcuro,retoma:()=>renderRetoma(arg),sobre:renderSobre,privacidade:renderPriv})[state.route]();
