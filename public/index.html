@@ -320,6 +320,19 @@ footer a{color:var(--on-dark-muted)}
 @media (max-width:900px){.reviews .in{grid-template-columns:1fr;gap:18px}.rv-sum h2{font-size:25px}.rv-nav{display:none}}
 @media (max-width:620px){.reviews{padding:34px 0 28px}.reviews .in{padding:0 16px}.rv{margin-right:-16px;mask-image:none}.rv figure{flex:0 0 84%}}
 .rv-score .big{font-family:var(--f-display);font-size:46px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.gal-track img{cursor:zoom-in}
+.gal-zoom{position:absolute;left:10px;bottom:10px;background:rgb(0 0 0/.6);color:#fff;border:0;font:inherit;font-size:13px;font-weight:600;padding:4px 11px;border-radius:99px;cursor:pointer}
+.lb{position:fixed;inset:0;z-index:100;background:#0b0c0f;display:flex;flex-direction:column}
+.lb-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lb-track::-webkit-scrollbar{display:none}
+.lb-slide{flex:0 0 100%;display:grid;place-items:center;scroll-snap-align:start;padding:56px 12px 48px;box-sizing:border-box}
+.lb-slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;cursor:default}
+.lb-close{position:absolute;top:12px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:28px;cursor:pointer}
+.lb-nav:hover,.lb-close:hover{background:rgba(255,255,255,.28)}
+.lb-nav.prev{left:16px}.lb-nav.next{right:16px}
+.lb-count{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px;font-weight:600;background:rgba(255,255,255,.12);padding:4px 12px;border-radius:99px}
+@media (max-width:620px){.lb-nav{display:none}.lb-slide{padding:60px 0 50px}.lb-slide img{border-radius:0}}
 </style>
 </head>
 <body>
@@ -510,10 +523,24 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-rv]");if(b
 /* ---------- página do carro ---------- */
 function gallery(c){const P=c.fotos||[];if(!P.length)return `<div class="gal-main"><div class="gal-track"></div></div>`;
   return `<div class="gal"><div class="gal-main"><div class="gal-track" id="galT">${P.map((u,i)=>`<img src="${esc(u)}" alt="${esc(title(c))}, foto ${i+1}" ${i?'loading="lazy"':""}>`).join("")}</div>
-    ${P.length>1?`<button class="gal-nav prev" data-gal-step="-1" aria-label="Foto anterior">‹</button><button class="gal-nav next" data-gal-step="1" aria-label="Foto seguinte">›</button><span class="gal-count" id="galC">1 / ${P.length}</span>`:""}</div>
+    ${P.length>1?`<button class="gal-nav prev" data-gal-step="-1" aria-label="Foto anterior">‹</button><button class="gal-nav next" data-gal-step="1" aria-label="Foto seguinte">›</button><button type="button" class="gal-zoom" data-lb-open aria-label="Ver foto em ecrã inteiro">⤢ Ampliar</button><span class="gal-count" id="galC">1 / ${P.length}</span>`:""}</div>
     ${P.length>1?`<div class="gal-thumbs">${P.map((u,i)=>`<button type="button" data-gal="${i}" ${i?"":'aria-current="true"'} aria-label="Foto ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>`}
 function galIdx(){const t=$("#galT");return t?Math.round(t.scrollLeft/t.clientWidth):0}
 function galGo(i){const t=$("#galT");if(!t)return;const n=t.children.length;i=(i+n)%n;t.scrollTo({left:t.clientWidth*i,behavior:"smooth"})}
+/* Fotos em ecrã inteiro */
+const bigUrl=u=>u.replace(/;s=\d+x\d+;q=\d+/,";s=2048x0;q=85");
+function openLightbox(i){const t=$("#galT");if(!t)return;const P=[...t.querySelectorAll("img")].map(im=>im.getAttribute("src"));
+  const d=document.createElement("div");d.id="lb";d.className="lb";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Fotos");
+  d.innerHTML=`<div class="lb-track" id="lbT">${P.map((u,k)=>`<div class="lb-slide"><img src="${esc(bigUrl(u))}" alt="Foto ${k+1}" ${Math.abs(k-i)>1?'loading="lazy"':""} onerror="this.onerror=null;this.src='${esc(u)}'"></div>`).join("")}</div>
+    <button type="button" class="lb-close" data-lb-close aria-label="Fechar">✕</button>
+    ${P.length>1?`<button type="button" class="lb-nav prev" data-lb-step="-1" aria-label="Foto anterior">‹</button><button type="button" class="lb-nav next" data-lb-step="1" aria-label="Foto seguinte">›</button>`:""}
+    <div class="lb-count" id="lbC">${i+1} / ${P.length}</div>`;
+  document.body.appendChild(d);document.documentElement.style.overflow="hidden";
+  const T=$("#lbT");T.scrollLeft=T.clientWidth*i;T.addEventListener("scroll",()=>{clearTimeout(openLightbox.t);openLightbox.t=setTimeout(()=>{$("#lbC").textContent=`${lbIdx()+1} / ${P.length}`},60)},{passive:true});
+  $(".lb-close").focus()}
+function lbIdx(){const t=$("#lbT");return t?Math.round(t.scrollLeft/t.clientWidth):0}
+function lbGo(i){const t=$("#lbT");if(!t)return;const n=t.children.length;i=(i+n)%n;t.scrollTo({left:t.clientWidth*i,behavior:"smooth"})}
+function closeLightbox(){const d=$("#lb");if(!d)return;const i=lbIdx();d.remove();document.documentElement.style.overflow="";galGo(i)}
 function galSync(){const t=$("#galT");if(!t)return;const i=galIdx(),c=$("#galC");if(c)c.textContent=`${i+1} / ${t.children.length}`;
   document.querySelectorAll("[data-gal]").forEach(b=>b.toggleAttribute("aria-current",+b.dataset.gal===i))}
 function fact(l,v){return v===""||v==null?"":`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`}
@@ -936,11 +963,15 @@ function route(){
   if(state.route!=="carros"&&state.route!=="carro")window.scrollTo(0,0);
 }
 document.addEventListener("click",e=>{
+  const lbo=e.target.closest("[data-lb-open]")||e.target.closest("#galT img");if(lbo){openLightbox(galIdx());return}
+  const lbs=e.target.closest("[data-lb-step]");if(lbs){lbGo(lbIdx()+ +lbs.dataset.lbStep);return}
+  if(e.target.closest("[data-lb-close]")||e.target.matches(".lb-track")||e.target.matches(".lb-slide")){closeLightbox();return}
   const g=e.target.closest("[data-gal]");if(g){galGo(+g.dataset.gal);return}
   const gs=e.target.closest("[data-gal-step]");if(gs){galGo(galIdx()+ +gs.dataset.galStep);return}
   const sh=e.target.closest("[data-share]");if(sh){shareCar(sh);return}
   const ld=e.target.closest("[data-lead]");if(ld&&!state.admin){openLead(ld.dataset.lead,ld.dataset.leadCar);return}
   if(e.target.closest("[data-close]")){$("#layer").innerHTML=""}});
+document.addEventListener("keydown",e=>{if($("#lb")){if(e.key==="Escape")closeLightbox();else if(e.key==="ArrowRight")lbGo(lbIdx()+1);else if(e.key==="ArrowLeft")lbGo(lbIdx()-1);e.stopImmediatePropagation();return}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#layer").innerHTML="";if(state.route==="carro"&&!$("#layer").innerHTML&&/Arrow(Left|Right)/.test(e.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))galGo(galIdx()+(e.key==="ArrowRight"?1:-1))});
 window.addEventListener("hashchange",route);
 /* Logo: vai sempre para o início da página inicial */
