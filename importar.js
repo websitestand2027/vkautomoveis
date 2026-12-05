@@ -10,7 +10,7 @@ const yes = v => /^(sim|yes|true|1)$/i.test(norm(v)) || v === true;
 const decode = s => String(s ?? "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const htmlToText = s => decode(String(s ?? "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h\d)>/gi, "\n").replace(/<li[^>]*>/gi, "• ").replace(/<[^>]+>/g, "")).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 
-const FUEL = [["hibrido plug", "Híbrido Plug-In"], ["plug-in", "Híbrido Plug-In"], ["hibrido (diesel)", "Híbrido (Diesel)"], ["hibrido diesel", "Híbrido (Diesel)"], ["hibrido", "Híbrido (Gasolina)"], ["eletric", "Elétrico"], ["electric", "Elétrico"], ["gasoleo", "Diesel"], ["diesel", "Diesel"], ["gasolina", "Gasolina"], ["gpl", "GPL"], ["gnc", "GNC"], ["gas natural", "GNC"]];
+const FUEL = [["hibrido plug", "Híbrido Plug-In"], ["plug-in", "Híbrido Plug-In"], ["hibrido (diesel)", "Híbrido (Diesel)"], ["hibrido diesel", "Híbrido (Diesel)"], ["hibrido (gasolina)", "Híbrido (Gasolina)"], ["hibrido gasolina", "Híbrido (Gasolina)"], ["eletric", "Elétrico"], ["electric", "Elétrico"], ["gasoleo", "Diesel"], ["diesel", "Diesel"], ["gasolina", "Gasolina"], ["gpl", "GPL"], ["gnc", "GNC"], ["gas natural", "GNC"]];
 const fuelOf = v => { const n = norm(v); for (const [k, o] of FUEL) if (n.includes(k)) return o; return v || null; };
 const SEG = [["citadino", "Citadino"], ["utilitario", "Utilitário"], ["sedan", "Sedan"], ["carrinha", "Carrinha"], ["suv", "SUV / TT"], ["todo-o-terreno", "SUV / TT"], ["monovolume", "Monovolume"], ["mpv", "Monovolume"], ["coupe", "Coupé"], ["cabrio", "Cabrio"], ["descapotavel", "Cabrio"], ["pick", "Pick-up"], ["comercial", "Comercial"], ["furgao", "Comercial"]];
 const segOf = v => { const n = norm(v); for (const [k, o] of SEG) if (n.includes(k)) return o; return v || null; };
@@ -23,7 +23,7 @@ const MAP = [
   [/numero de mudancas|mudancas|velocidades/, "velocidades"], [/tipo de caixa|^caixa/, "caixa"], [/^trac/, "tracao"],
   [/tipo de cor|metaliz/, "metalizado"], [/^cor$/, "cor"], [/portas/, "portas"], [/lugares|lotacao/, "lugares"],
   [/segmento|tipo de carro|carrocaria/, "segmento"], [/origem/, "origem"], [/co2|emissoes/, "co2"],
-  [/consumo combinado|consumo medio|^consumo/, "consumo"], [/capacidade da bateria|bateria/, "bateria_kwh"], [/autonomia/, "autonomia_km"],
+  [/consumo combinado|consumo medio|consumo misto/, "consumo"], [/^consumo/, "_ignorar"], [/capacidade da bateria|bateria/, "bateria_kwh"], [/autonomia/, "autonomia_km"],
   [/iva dedut|iva discrim/, "iva_dedutivel"], [/livro de revis/, "livro_revisoes"], [/nao fumador/, "nao_fumador"],
   [/segunda chave|2a chave/, "segunda_chave"], [/primeiro dono|1o dono|unico dono/, "primeiro_dono"], [/^condicao|^estado$/, "condicao"],
   [/garantia/, "garantia"], [/financiamento/, "financiamento"], [/aceita retoma|^retoma/, "aceita_retoma"], [/negoci/, "negociavel"],
@@ -109,13 +109,14 @@ export function parseAdvert(html, url) {
       case "mes": { const n2 = norm(value); const i = MESES.findIndex(m => n2.startsWith(m)); car.matricula_mes = i >= 0 ? i + 1 : (toNum(value) || null); break; }
       case "combustivel": car.combustivel = fuelOf(value); break;
       case "segmento": car.segmento = segOf(value); break;
-      case "caixa": car.caixa = /auto/i.test(norm(value)) ? "Automática" : /manual/.test(norm(value)) ? "Manual" : value; break;
-      case "tracao": { const n2 = norm(value); car.tracao = /integral|4x4|awd|4wd/.test(n2) ? "Integral" : /tras/.test(n2) ? "Traseira" : /diant|frente/.test(n2) ? "Dianteira" : value; break; }
+      case "_ignorar": break;
+      case "caixa": { const n2 = norm(value); const v = /auto/.test(n2) ? "Automática" : /manual/.test(n2) ? "Manual" : null; if (v) car.caixa = v; break; }
+      case "tracao": { const n2 = norm(label + " " + (yes(value) ? "" : value)); const v = /integral|4x4|awd|4wd/.test(n2) ? "Integral" : /tras/.test(n2) ? "Traseira" : /diant|frente/.test(n2) ? "Dianteira" : null; if (v) car.tracao = v; break; }
       case "metalizado": car.metalizado = /metaliz/.test(norm(value)); break;
-      case "origem": car.origem = /import/.test(norm(value)) ? "Importado" : /nacional/.test(norm(value)) ? "Nacional" : value; break;
-      case "condicao": car.condicao = /novo/.test(norm(value)) && !/semi/.test(norm(value)) ? "Novo" : /semi/.test(norm(value)) ? "Seminovo" : "Usado"; break;
+      case "origem": { const v = /import/.test(norm(value)) ? "Importado" : /nacional/.test(norm(value)) ? "Nacional" : null; if (v) car.origem = v; break; }
+      case "condicao": { const n2 = norm(value); const v = /semi/.test(n2) ? "Seminovo" : /usad/.test(n2) ? "Usado" : /^novo/.test(n2) ? "Novo" : null; if (v) car.condicao = v; break; }
       case "garantia": if (!/^(nao|no)$/.test(norm(value))) { car.garantia = true; const t = String(value); if (!yes(t) && t.length < 80) car.garantia_texto = /^\d+\s*mes/i.test(t) ? `${t} de garantia do stand` : t; } break;
-      case "iva_dedutivel": case "livro_revisoes": case "nao_fumador": case "segunda_chave": case "primeiro_dono": case "financiamento": case "aceita_retoma": case "negociavel": car[k] = yes(value) || !/^(nao|no|false|0)$/.test(norm(value)); break;
+      case "iva_dedutivel": case "livro_revisoes": case "nao_fumador": case "segunda_chave": case "primeiro_dono": case "financiamento": case "aceita_retoma": case "negociavel": if (yes(value) || norm(value) === norm(label)) car[k] = true; break;
       default: car[k] = String(value).trim();
     }
   }
