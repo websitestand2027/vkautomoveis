@@ -534,11 +534,8 @@ function notify(subject,fields,replyto){if(!CFG.NOTIFY)return;
 const contactFields=(req)=>`<div class="fgrid">
   <label class="f">Nome <input name="nome" required maxlength="100" autocomplete="name"></label>
   <label class="f">Telemóvel <input name="telefone" type="tel" inputmode="tel" ${req!=="email"?"required":""} maxlength="16" autocomplete="tel" placeholder="9xx xxx xxx"></label>
-  <label class="f">Email ${req==="tel"?'<span class="opt">(opcional)</span>':""} <input name="email" type="email" ${req!=="tel"?"required":""} maxlength="200" autocomplete="email" placeholder="nome@exemplo.pt"></label></div>
-  <div class="hp" aria-hidden="true"><input name="zz_hp_campo" tabindex="-1" autocomplete="off"></div>`;
+  <label class="f">Email ${req==="tel"?'<span class="opt">(opcional)</span>':""} <input name="email" type="email" ${req!=="tel"?"required":""} maxlength="200" autocomplete="email" placeholder="nome@exemplo.pt"></label></div>`;
 async function readContact(form,msg,needEmail){const g=n=>form.elements[n];
-  if(g("zz_hp_campo")?.value)return bad(null,msg,"Não foi possível enviar. Recarregue a página e tente outra vez."),null;
-  if(Date.now()-(+form.dataset.t||0)<2500)return bad(null,msg,"Aguarde um segundo e envie outra vez."),null;
   const nome=g("nome").value.trim();if(!nome)return bad(g("nome"),msg,"Falta o nome."),null;
   let telefone=g("telefone").value.trim()||null,email=g("email").value.trim()||null;
   if(!telefone&&!email)return bad(g("telefone"),msg,"Deixe um telemóvel ou um email para o contactarmos."),null;
