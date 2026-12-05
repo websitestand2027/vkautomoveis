@@ -919,8 +919,9 @@ function wishesBox(){if(!WISHES.length)return `<details class="panel"><summary>�
       <button class="link" data-wish-done="${w.id}">${m.length?"Já avisei, tirar da lista":"Apagar pedido"}</button></div></div>`}).join("");
   return `<details class="panel ${hits?"hot":""}" ${hits?"open":""}><summary>🔎 O que procuram: ${WISHES.length} ${WISHES.length>1?"pedidos":"pedido"}${hits?` · ${hits} com viatura que combina`:""}</summary>${rows}</details>`}
 /* Estatísticas do Cloudflare: abre o painel (é preciso entrar na conta Cloudflare). */
-const CF_STATS="https://dash.cloudflare.com/?to=/:account/workers/services/view/vkautomoveis/production/metrics";
-function cfBox(){return `<div class="panel cf"><a class="btn ghost" href="${CF_STATS}" target="_blank" rel="noopener">📈 Estatísticas do site (Cloudflare) ↗</a><span class="small">Visitas e pedidos ao site. Abre o painel do Cloudflare, onde é preciso entrar com a conta do site.</span></div>`}
+const CF_STATS="https://dash.cloudflare.com/?to=/:account/web-analytics";
+const CF_METRICS="https://dash.cloudflare.com/?to=/:account/workers/services/view/vkautomoveis/production/metrics";
+function cfBox(){return `<div class="panel cf"><a class="btn ghost" href="${CF_STATS}" target="_blank" rel="noopener">📈 Estatísticas do site (Cloudflare) ↗</a><span class="small">Visitantes, páginas mais vistas, países, origem e telemóvel/computador. Abre o painel do Cloudflare (é preciso entrar com a conta do site). <a href="${CF_METRICS}" target="_blank" rel="noopener">Pedidos e erros técnicos</a></span></div>`}
 function statsBox(){if(!STATS.length)return `<details class="panel"><summary>📊 Mais vistos (30 dias)</summary><p class="small" style="margin-top:6px">Ainda não há dados. Aparecem à medida que as pessoas abrem as viaturas.</p></details>`;
   const tv=STATS.reduce((s,a)=>s+a.views,0),tc=STATS.reduce((s,a)=>s+a.contacts,0);
   return `<details class="panel stats"><summary>📊 Mais vistos (30 dias) · ${tv} visitas · ${tc} contactos</summary><ol>${STATS.slice(0,15).map(a=>{const c=CARS.find(x=>x.id==a.id);
@@ -1084,5 +1085,7 @@ if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){authView="newp
 route();
 if(sb)loadData().then(()=>{LOADED=true;if(!state.admin)route()}).catch(()=>{LOAD_ERR=true;if(!state.admin)route()});
 </script>
+<!-- Cloudflare Web Analytics (sem cookies). Não conta as visitas à gestão. -->
+<script>if(!/^#gestao/.test(location.hash)){const b=document.createElement("script");b.type="module";b.src="https://static.cloudflareinsights.com/beacon.min.js";b.setAttribute("data-cf-beacon",'{"token": "0e32645ed53c4600beec4db25e6e4e9d"}');document.body.appendChild(b)}</script>
 </body>
 </html>
