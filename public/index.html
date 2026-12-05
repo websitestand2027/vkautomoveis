@@ -905,6 +905,10 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-close]")){$("#layer").innerHTML=""}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#layer").innerHTML="";if(state.route==="carro"&&!$("#layer").innerHTML&&/Arrow(Left|Right)/.test(e.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))galGo(galIdx()+(e.key==="ArrowRight"?1:-1))});
 window.addEventListener("hashchange",route);
+/* Logo: vai sempre para o início da página inicial */
+document.querySelector(".brand").addEventListener("click",e=>{e.preventDefault();
+  if(location.hash&&location.hash!=="#carros"){history.pushState(null,"","#carros");route()}
+  window.scrollTo({top:0,behavior:"instant"})});
 adminEvents();
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){authView="newpass";authMsg="Escolha a palavra-passe nova.";history.replaceState(null,"","#gestao");state.admin=true;setTimeout(()=>{state.logged=false;renderLogin()},0)}});
 route();
