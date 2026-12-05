@@ -193,7 +193,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:60
 label.f input,label.f select,label.f textarea{font:inherit;font-weight:400;padding:10px 11px;border-radius:9px;border:1px solid #cfd4db;background:#fff;color:var(--ink);width:100%}
 label.f textarea{min-height:90px;resize:vertical}
 label.f .opt{font-weight:400;color:var(--muted)}
-.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+.hp{display:none!important}
 .msg{font-size:14px;margin:0}
 .msg.err{color:#7a1020;background:#fdecee;border:1px solid #f3b4bd;border-radius:10px;padding:10px 12px;font-weight:600}
 .msg.ok{color:var(--ok);font-weight:600}
@@ -535,9 +535,9 @@ const contactFields=(req)=>`<div class="fgrid">
   <label class="f">Nome <input name="nome" required maxlength="100" autocomplete="name"></label>
   <label class="f">Telemóvel <input name="telefone" type="tel" inputmode="tel" ${req!=="email"?"required":""} maxlength="16" autocomplete="tel" placeholder="9xx xxx xxx"></label>
   <label class="f">Email ${req==="tel"?'<span class="opt">(opcional)</span>':""} <input name="email" type="email" ${req!=="tel"?"required":""} maxlength="200" autocomplete="email" placeholder="nome@exemplo.pt"></label></div>
-  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">`;
+  <div class="hp" aria-hidden="true"><input name="zz_hp_campo" tabindex="-1" autocomplete="off"></div>`;
 async function readContact(form,msg,needEmail){const g=n=>form.elements[n];
-  if(g("website").value)return null;
+  if(g("zz_hp_campo")?.value)return bad(null,msg,"Não foi possível enviar. Recarregue a página e tente outra vez."),null;
   if(Date.now()-(+form.dataset.t||0)<2500)return bad(null,msg,"Aguarde um segundo e envie outra vez."),null;
   const nome=g("nome").value.trim();if(!nome)return bad(g("nome"),msg,"Falta o nome."),null;
   let telefone=g("telefone").value.trim()||null,email=g("email").value.trim()||null;
@@ -595,13 +595,14 @@ function renderProcuro(){hero(false);
     <p class="small">Usamos estes dados só para o avisar. Pode pedir para os apagarmos a qualquer momento. <a href="#privacidade">Privacidade</a></p>
   </form></div>`;
   const f=$("#wishForm");
-  f.onsubmit=async e=>{e.preventDefault();const msg=$("#wMsg"),b=f.querySelector("[type=submit]"),g=n=>f.elements[n].value.trim();b.disabled=true;
+  f.onsubmit=async e=>{e.preventDefault();const msg=$("#wMsg"),b=f.querySelector("[type=submit]");try{await sendWish(e,msg,b)}catch(err){console.error(err);b.disabled=false;say(msg,"Não foi possível enviar ("+(err.message||err)+"). Tente outra vez.","err")}};
+  const sendWish=async(e,msg,b)=>{const g=n=>f.elements[n].value.trim();b.disabled=true;
     if(!g("marca")&&!g("modelo")&&!g("combustivel")&&!g("preco_max")&&!g("notas")){b.disabled=false;return bad(f.elements.marca,msg,"Diga-nos pelo menos a marca, o modelo, o combustível ou o orçamento.")}
     const ct=await readContact(f,msg,true);if(!ct){b.disabled=false;return}
     const w={marca:g("marca")||null,modelo:g("modelo")||null,combustivel:g("combustivel")||null,caixa:g("caixa")||null,
       preco_max:+g("preco_max")||null,ano_min:+g("ano_min")||null,km_max:+g("km_max")||null,notas:g("notas")||null,...ct};
     say(msg,"A enviar…");const r=await sb.from("wishes").insert(w);
-    if(r.error){b.disabled=false;return say(msg,"Não foi possível enviar. Tente outra vez daqui a pouco.","err")}
+    if(r.error){b.disabled=false;console.error(r.error);return say(msg,"Não foi possível enviar. Tente outra vez daqui a pouco. ("+(r.error.message||"erro")+")","err")}
     notify(`O que procuras?: ${wishText(w)} – ${ct.nome}`,{Procura:wishText(w),Notas:w.notas||"",Nome:ct.nome,"Telemóvel":ct.telefone||"",Email:ct.email},ct.email);
     const m=CARS.filter(c=>c.publicado&&c.estado!=="vendido"&&wishMatch(w,c));
     f.outerHTML=`<div class="done"><b>Obrigado, ${esc(ct.nome)}!</b> Fica registado: ${esc(wishText(w))}. Avisamos para ${esc(ct.email)} quando chegar.</div>
