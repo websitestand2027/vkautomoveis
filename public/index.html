@@ -304,7 +304,7 @@ footer a{color:var(--on-dark-muted)}
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#carros" aria-label="VK Automóveis, início"><span class="logo" id="logo"></span></a>
-    <nav class="menu" aria-label="Secções"><a href="#carros">Viaturas</a><a href="#procuro">O que procuras?</a><a href="#retoma">Retoma</a><a href="#sobre">Contactos</a></nav>
+    <nav class="menu" aria-label="Secções"><a href="#carros">Viaturas</a><a href="#procuro">O que procura?</a><a href="#retoma">Retoma</a><a href="#sobre">Contactos</a></nav>
     <div class="call"><a class="btn acc" id="topCall" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span class="txt" id="topCallTxt"></span></a></div>
   </div>
 </header>
@@ -455,9 +455,9 @@ function renderList(){
   <div class="bar"><h2>${L.length===visibleCars().length?`${avail} ${avail===1?"viatura disponível":"viaturas disponíveis"}`:`${L.length} ${L.length===1?"resultado":"resultados"}`}</h2>
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="showSold" ${state.showSold?"checked":""}> Mostrar vendidos</label>
     <select class="sort" id="sort" aria-label="Ordenar"><option value="recent">Mais recentes</option><option value="pasc">Preço: mais baixo</option><option value="pdesc">Preço: mais alto</option><option value="kasc">Menos km</option><option value="anew">Ano: mais novo</option></select></div></div>
-  ${L.length?`<div class="grid">${L.map(card).join("")}</div>`:`<div class="empty"><b>Não temos neste momento uma viatura com estes critérios.</b><br>Diga-nos o que procura e avisamos quando chegar.<br><a class="btn acc" href="#procuro">O que procuras?</a></div>`}
+  ${L.length?`<div class="grid">${L.map(card).join("")}</div>`:`<div class="empty"><b>Não temos neste momento uma viatura com estes critérios.</b><br>Diga-nos o que procura e avisamos quando chegar.<br><a class="btn acc" href="#procuro">O que procura?</a></div>`}
   ${reviewsHtml()}
-  <div class="procura"><div><h3>Não encontrou o que procura?</h3><p>Diga-nos a marca, o modelo e o orçamento. Avisamos por email assim que chegar uma viatura assim.</p></div><a class="btn acc" href="#procuro">O que procuras?</a></div>`;
+  <div class="procura"><div><h3>Não encontrou o que procura?</h3><p>Diga-nos a marca, o modelo e o orçamento. Avisamos por email assim que chegar uma viatura assim.</p></div><a class="btn acc" href="#procuro">O que procura?</a></div>`;
   $("#sort").value=state.sort;
   $("#flt").oninput=e=>{const t=e.target;state.f[t.name]=t.value;renderList()};
   $("#mf").onclick=()=>{state.more=!state.more;renderList()};
@@ -579,10 +579,10 @@ function openLead(kind,carId){const c=CARS.find(x=>x.id==carId);
     notify(`${T}: ${title(c)} – ${ct.nome}`,{Pedido:T,Viatura:label,Nome:ct.nome,"Telemóvel":ct.telefone||"",Email:ct.email||"",Mensagem:m||"",Link:`${location.origin}/carro/${c.id}`},ct.email);
     $(".db").innerHTML=`<div class="done"><b>Obrigado, ${esc(ct.nome)}!</b><br>Recebemos o seu pedido sobre o ${esc(title(c))}. Entramos em contacto em breve${ct.telefone?" pelo telemóvel "+esc(ct.telefone):" por email"}.</div><button class="btn ghost" data-close>Fechar</button>`}}
 
-/* ---------- O que procuras? ---------- */
+/* ---------- O que procura? ---------- */
 function renderProcuro(){hero(false);
   const marcas=uniq("marca");
-  $("#main").innerHTML=`<div class="page"><h1>O que procuras?</h1>
+  $("#main").innerHTML=`<div class="page"><h1>O que procura?</h1>
   <p>Diga-nos que viatura procura. Quando entrar no stand uma que encaixe, enviamos-lhe um email (e ligamos, se deixar o telemóvel).</p>
   <form class="form box" id="wishForm" data-t="${Date.now()}" novalidate>
     <div class="fgrid">
@@ -609,7 +609,7 @@ function renderProcuro(){hero(false);
       preco_max:+g("preco_max")||null,ano_min:+g("ano_min")||null,km_max:+g("km_max")||null,notas:g("notas")||null,...ct};
     say(msg,"A enviar…");const r=await sb.from("wishes").insert(w);
     if(r.error){b.disabled=false;console.error(r.error);return say(msg,"Não foi possível enviar. Tente outra vez daqui a pouco. ("+(r.error.message||"erro")+")","err")}
-    notify(`O que procuras?: ${wishText(w)} – ${ct.nome}`,{Procura:wishText(w),Notas:w.notas||"",Nome:ct.nome,"Telemóvel":ct.telefone||"",Email:ct.email},ct.email);
+    notify(`O que procura?: ${wishText(w)} – ${ct.nome}`,{Procura:wishText(w),Notas:w.notas||"",Nome:ct.nome,"Telemóvel":ct.telefone||"",Email:ct.email},ct.email);
     const m=CARS.filter(c=>c.publicado&&c.estado!=="vendido"&&wishMatch(w,c));
     f.outerHTML=`<div class="done"><b>Obrigado, ${esc(ct.nome)}!</b> Fica registado: ${esc(wishText(w))}. Avisamos para ${esc(ct.email)} quando chegar.</div>
       ${m.length?`<h2>Já temos ${m.length===1?"uma viatura que pode interessar":"viaturas que podem interessar"}</h2><div class="grid">${m.map(card).join("")}</div>`:""}`}}
@@ -692,7 +692,7 @@ function renderSobre(){hero(false);const today=(new Date().getDay()+6)%7;
   <p style="margin-top:14px"><a href="${CFG.FACEBOOK}" target="_blank" rel="noopener">Siga-nos no Facebook</a></p></div>`}
 function renderPriv(){hero(false);$("#main").innerHTML=`<div class="page"><h1>Privacidade</h1>
   <p>Este site não usa cookies de publicidade nem de seguimento. Conta apenas quantas vezes cada viatura é aberta, sem saber quem a abriu.</p>
-  <h2>Dados que nos envia</h2><p>Quando pede informações, um test drive, uma avaliação de retoma ou um aviso ("O que procuras?"), guardamos o nome, o telemóvel, o email e o que escrever, e as fotos da retoma, se as enviar. Usamos estes dados só para lhe responder sobre esse pedido. Não os vendemos nem partilhamos para publicidade.</p>
+  <h2>Dados que nos envia</h2><p>Quando pede informações, um test drive, uma avaliação de retoma ou um aviso ("O que procura?"), guardamos o nome, o telemóvel, o email e o que escrever, e as fotos da retoma, se as enviar. Usamos estes dados só para lhe responder sobre esse pedido. Não os vendemos nem partilhamos para publicidade.</p>
   <h2>Onde ficam</h2><p>Os dados ficam guardados na Supabase (servidores na União Europeia). O aviso por email dos pedidos passa pelo serviço FormSubmit.</p>
   <h2>Os seus direitos</h2><p>Pode pedir a qualquer momento para ver, corrigir ou apagar os seus dados, pelo telefone ${telTxt}, pelo email ${CFG.EMAIL} ou na morada ${esc(CFG.ADDRESS)}. Os pedidos tratados são apagados ao fim de 12 meses.</p></div>`}
 
